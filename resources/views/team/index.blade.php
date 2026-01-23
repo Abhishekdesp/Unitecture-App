@@ -36,8 +36,12 @@
                                                     alt="{{ $member->full_name }}" 
                                                     class="w-full h-full object-cover">
                                             @else
+                                                @php
+                                                    $names = explode(' ', $member->full_name);
+                                                    $initials = strtoupper($names[0][0] ?? '') . strtoupper($names[1][0] ?? '');
+                                                @endphp
                                                 <span class="flex w-full h-full items-center justify-center text-white font-bold text-lg sm:text-2xl">
-                                                    {{ strtoupper(substr($member->full_name, 0, 1)) . strtoupper(substr($member->full_name, strpos($member->full_name, ' ') + 1, 1)) }}
+                                                    {{ $initials }}
                                                 </span>
                                             @endif
                                         </div>
