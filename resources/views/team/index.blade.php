@@ -29,16 +29,20 @@
                                 <div class="bg-white rounded-lg sm:rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all duration-200 p-4 sm:p-6 group">
                                     <!-- Top Section with Image and Status -->
                                     <div class="flex flex-col items-center text-center mb-4 sm:mb-5">
-                                        <!-- Profile Image -->
-                                        <div class="w-20 h-20 sm:w-24 sm:h-24 mb-3 sm:mb-4 rounded-full overflow-hidden border-2 sm:border-4 border-indigo-100 shadow-md bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center">
+                                        <!-- Profile Image / Avatar -->
+                                        <div class="w-20 h-20 sm:w-24 sm:h-24 mb-3 sm:mb-4 rounded-full overflow-hidden border-2 sm:border-4 border-indigo-100 shadow-md bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center flex-shrink-0">
                                             @if($member->profile_image)
-                                                <img src="{{ asset('storage/' . $member->profile_image) }}" 
+                                                <img src="{{ $member->profile_image }}" 
                                                     alt="{{ $member->full_name }}" 
-                                                    class="w-full h-full object-cover">
+                                                    class="w-full h-full object-cover"
+                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <span class="hidden w-full h-full items-center justify-center text-white font-bold text-lg sm:text-2xl">
+                                                    {{ strtoupper(substr($member->full_name, 0, 1)) }}{{ strtoupper(substr(explode(' ', $member->full_name)[1] ?? '', 0, 1)) }}
+                                                </span>
                                             @else
-                                                <img src="{{ 'https://ui-avatars.com/api/?name=' . urlencode($member->full_name) . '&background=6366f1&color=fff&size=96' }}" 
-                                                    alt="{{ $member->full_name }}" 
-                                                    class="w-full h-full object-cover">
+                                                <span class="w-full h-full flex items-center justify-center text-white font-bold text-lg sm:text-2xl">
+                                                    {{ strtoupper(substr($member->full_name, 0, 1)) }}{{ strtoupper(substr(explode(' ', $member->full_name)[1] ?? '', 0, 1)) }}
+                                                </span>
                                             @endif
                                         </div>
 
