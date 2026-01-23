@@ -34,10 +34,9 @@
                                             @if($member->profile_image)
                                                 <img src="{{ $member->profile_image }}" 
                                                     alt="{{ $member->full_name }}" 
-                                                    class="w-full h-full object-cover"
-                                                    onerror="this.style.display='none'; this.parentElement.innerHTML += '<span class=\"flex w-full h-full items-center justify-center text-white font-bold text-xl sm:text-2xl\">{{ strtoupper(substr($member->full_name, 0, 1)) . strtoupper(substr($member->full_name, strpos($member->full_name, ' ') + 1, 1)) }}</span>'">
+                                                    class="w-full h-full object-cover">
                                             @else
-                                                <span class="flex w-full h-full items-center justify-center text-white font-bold text-xl sm:text-2xl">
+                                                <span class="flex w-full h-full items-center justify-center text-white font-bold text-lg sm:text-2xl">
                                                     {{ strtoupper(substr($member->full_name, 0, 1)) . strtoupper(substr($member->full_name, strpos($member->full_name, ' ') + 1, 1)) }}
                                                 </span>
                                             @endif
