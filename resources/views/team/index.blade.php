@@ -35,13 +35,10 @@
                                                 <img src="{{ $member->profile_image }}" 
                                                     alt="{{ $member->full_name }}" 
                                                     class="w-full h-full object-cover"
-                                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                                <span class="hidden w-full h-full items-center justify-center text-white font-bold text-lg sm:text-2xl">
-                                                    {{ strtoupper(substr($member->full_name, 0, 1)) }}{{ strtoupper(substr(explode(' ', $member->full_name)[1] ?? '', 0, 1)) }}
-                                                </span>
+                                                    onerror="this.style.display='none'; this.parentElement.innerHTML += '<span class=\"flex w-full h-full items-center justify-center text-white font-bold text-xl sm:text-2xl\">{{ strtoupper(substr($member->full_name, 0, 1)) . strtoupper(substr($member->full_name, strpos($member->full_name, ' ') + 1, 1)) }}</span>'">
                                             @else
-                                                <span class="w-full h-full flex items-center justify-center text-white font-bold text-lg sm:text-2xl">
-                                                    {{ strtoupper(substr($member->full_name, 0, 1)) }}{{ strtoupper(substr(explode(' ', $member->full_name)[1] ?? '', 0, 1)) }}
+                                                <span class="flex w-full h-full items-center justify-center text-white font-bold text-xl sm:text-2xl">
+                                                    {{ strtoupper(substr($member->full_name, 0, 1)) . strtoupper(substr($member->full_name, strpos($member->full_name, ' ') + 1, 1)) }}
                                                 </span>
                                             @endif
                                         </div>
@@ -88,10 +85,6 @@
 
                                     <!-- IDs Section -->
                                     <div class="flex flex-col gap-1 pt-3 sm:pt-4 border-t border-slate-100 text-[10px] sm:text-xs text-slate-400 font-mono bg-slate-50 rounded p-2 sm:p-3">
-                                        <span class="flex justify-between gap-2">
-                                            <span>ID:</span>
-                                            <span class="font-semibold text-slate-600">#{{ $member->id }}</span>
-                                        </span>
                                         <span class="flex justify-between gap-2">
                                             <span>BioID:</span>
                                             <span class="font-semibold text-slate-600">{{ $member->biometric_id ?? 'N/A' }}</span>
