@@ -53,6 +53,23 @@ class TaskController extends Controller
                 ->get();
         }
 
+        // Format assignees' profile images
+        $tasks = $tasks->map(function ($task) {
+            $task->assignees = $task->assignees->map(function ($assignee) {
+                if ($assignee->profile_image) {
+                    if (filter_var($assignee->profile_image, FILTER_VALIDATE_URL)) {
+                        $assignee->profile_image_url = $assignee->profile_image;
+                    } else {
+                        $assignee->profile_image_url = asset('storage/' . $assignee->profile_image);
+                    }
+                } else {
+                    $assignee->profile_image_url = null;
+                }
+                return $assignee;
+            });
+            return $task;
+        });
+
         $counts = [
             'all' => $tasks->count(),
             'pending' => $tasks->where('stage', 'pending')->count(),
@@ -79,9 +96,70 @@ class TaskController extends Controller
             ->latest()
             ->get();
 
+        // Format assignees' profile images
+        $tasks = $tasks->map(function ($task) {
+            $task->assignees = $task->assignees->map(function ($assignee) {
+                if ($assignee->profile_image) {
+                    if (filter_var($assignee->profile_image, FILTER_VALIDATE_URL)) {
+                        $assignee->profile_image_url = $assignee->profile_image;
+                    } else {
+                        $assignee->profile_image_url = asset('storage/' . $assignee->profile_image);
+                    }
+                } else {
+                    $assignee->profile_image_url = null;
+                }
+                return $assignee;
+            });
+            return $task;
+        });
+
         $statuses = self::STATUSES;
         $stages = self::STAGES;
         return view('tasks.assigned', compact('tasks', 'statuses', 'stages', 'user'));
+    }
+
+    /**
+     * Display tasks for supervisor's team.
+     */
+    public function teamTasks()
+    {
+        if (!Auth::user()->isSupervisor() && !Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $user = Auth::user();
+        
+        // Get team member IDs (subordinates)
+        $teamIds = User::where('reporting_to', $user->id)->pluck('id');
+        
+        // Get tasks assigned to team members
+        $tasks = Task::whereHas('assignees', function ($query) use ($teamIds) {
+                $query->whereIn('users.id', $teamIds);
+            })
+            ->with(['project', 'assignees'])
+            ->latest()
+            ->get();
+
+        // Format assignees' profile images
+        $tasks = $tasks->map(function ($task) {
+            $task->assignees = $task->assignees->map(function ($assignee) {
+                if ($assignee->profile_image) {
+                    if (filter_var($assignee->profile_image, FILTER_VALIDATE_URL)) {
+                        $assignee->profile_image_url = $assignee->profile_image;
+                    } else {
+                        $assignee->profile_image_url = asset('storage/' . $assignee->profile_image);
+                    }
+                } else {
+                    $assignee->profile_image_url = null;
+                }
+                return $assignee;
+            });
+            return $task;
+        });
+
+        $statuses = self::STATUSES;
+        $stages = self::STAGES;
+        return view('tasks.team', compact('tasks', 'statuses', 'stages', 'user'));
     }
 
     /**
@@ -93,7 +171,12 @@ class TaskController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $projects = Project::where('status', 'active')->get();
+        // Get all projects created by supervisors/admins (visible to all supervisors)
+        $projects = Project::whereHas('creator', function ($query) {
+                $query->whereIn('role_id', [1, 2, 3]); // Supervisor, Admin, Super Admin
+            })
+            ->orderBy('name')
+            ->get();
 
         $currentUser = Auth::user();
         if ($currentUser->isAdmin()) {
@@ -110,6 +193,48 @@ class TaskController extends Controller
     }
 
     /**
+     * Get employees for task assignment (API endpoint).
+     */
+    public function getEmployees()
+    {
+        if (!Auth::user()->isSupervisor() && !Auth::user()->isAdmin()) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $currentUser = Auth::user();
+        if ($currentUser->isAdmin()) {
+            $users = User::select('id', 'full_name', 'email', 'profile_image')
+                ->orderBy('full_name')
+                ->get();
+        } else {
+            // Supervisor: Show themselves + their subordinates
+            $users = User::select('id', 'full_name', 'email', 'profile_image')
+                ->where('id', $currentUser->id)
+                ->orWhere('reporting_to', $currentUser->id)
+                ->orderBy('full_name')
+                ->get();
+        }
+
+        // Format profile image URLs
+        $users = $users->map(function ($user) {
+            if ($user->profile_image) {
+                // If it's already a full URL (Cloudinary or absolute URL), use it as is
+                if (filter_var($user->profile_image, FILTER_VALIDATE_URL)) {
+                    $user->profile_image_url = $user->profile_image;
+                } else {
+                    // If it's a relative path, construct the full URL
+                    $user->profile_image_url = asset('storage/' . $user->profile_image);
+                }
+            } else {
+                $user->profile_image_url = null;
+            }
+            return $user;
+        });
+
+        return response()->json($users);
+    }
+
+    /**
      * Store a newly created task in storage.
      */
     public function store(Request $request)
@@ -120,7 +245,6 @@ class TaskController extends Controller
 
         $validated = $request->validate([
             'project_id' => 'required|exists:projects,id',
-            'title' => 'required|string|max:255',
             'description' => 'required|string',
             'start_date' => [
                 'required',
@@ -164,6 +288,8 @@ class TaskController extends Controller
         // Prepare data for saving
         $data = $request->except(['end_date_input', 'end_time_input', 'assignees', 'tagged']);
         $data['end_date'] = $endDate;
+        // Use description as title if title is not provided
+        $data['title'] = $request->input('title', substr($request->description, 0, 255));
 
         $task = new Task($data);
         if ($request->has('status')) {
