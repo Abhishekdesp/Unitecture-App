@@ -56,4 +56,17 @@ class UserController extends Controller
 
         return redirect()->route('dashboard')->with('success', 'User created successfully.');
     }
+
+    public function team()
+    {
+        $user = auth()->user();
+        
+        // Get team members (employees reporting to current user or same team)
+        $team = User::where('reporting_to', $user->id)
+            ->orWhere('role_id', $user->role_id)
+            ->where('id', '!=', $user->id)
+            ->get();
+
+        return view('team.index', compact('team', 'user'));
+    }
 }
