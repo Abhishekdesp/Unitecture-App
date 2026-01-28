@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('leaves:accrue')->monthly();
 
+// Recalculate all balances monthly to ensure accuracy
+Schedule::command('leaves:recalculate')->monthly();
+
 // 7 AM: Update yesterday's attendance (Finalize for employees)
 Schedule::command('attendance:process yesterday')->dailyAt('07:00');
 

@@ -40,6 +40,33 @@ class UserController extends Controller
             $imageUrl = $uploadResult->getSecurePath();
         }
 
+        // Calculate leave balance automatically based on joining date
+        $joiningDate = \Carbon\Carbon::parse($request->joining_date);
+        $today = now();
+        
+        // Calculate COMPLETE months
+        $completedMonths = 0;
+        $currentDate = $joiningDate->copy();
+        
+        while ($currentDate->addMonth()->startOfMonth()->lte($today->startOfMonth())) {
+            $completedMonths++;
+        }
+        
+        // Include current month if we're on or after the 1st
+        $monthsForCalculation = $completedMonths;
+        if ($today->day >= 1) {
+            $monthsForCalculation = $completedMonths + 1;
+        }
+        
+        // After 3 months probation, calculate accrual
+        $accrualMonths = max(0, $monthsForCalculation - 3);
+        $leaveBalance = $accrualMonths * 1.25;
+        
+        // Apply 25-day cap - if balance reaches 25, reset to 0
+        if ($leaveBalance >= 25) {
+            $leaveBalance = 0;
+        }
+        
         User::create([
             'full_name' => $request->name,
             'email' => $request->email,
@@ -50,7 +77,8 @@ class UserController extends Controller
             'status' => $request->status,
             'telegram_chat_id' => $request->telegram_chat_id,
             'biometric_id' => $request->biometric_id,
-            'leave_balance' => 0, // Default balance for new users
+            'leave_balance' => $leaveBalance, // Automatically calculated based on joining date
+            'last_accrued_month' => $today->format('Y-m'), // Set current month
             'profile_image' => $imageUrl,
         ]);
 
