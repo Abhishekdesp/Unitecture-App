@@ -187,11 +187,11 @@
             <div class="grid grid-cols-2 gap-4">
                 <div>
                      <label class="block text-sm font-medium text-slate-700 mb-1">From Date</label>
-                     <input type="date" name="start_date" required class="w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
+                     <input type="date" name="start_date" id="start_date" required min="{{ date('Y-m-d') }}" class="w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
                 </div>
                 <div>
                      <label class="block text-sm font-medium text-slate-700 mb-1">To Date</label>
-                     <input type="date" name="end_date" required class="w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
+                     <input type="date" name="end_date" id="end_date" required min="{{ date('Y-m-d') }}" class="w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
                 </div>
             </div>
 
@@ -238,4 +238,21 @@
         </form>
     </div>
 </div>
+
+<script>
+    // Update end_date min value when start_date changes
+    document.getElementById('start_date').addEventListener('change', function() {
+        const startDate = this.value;
+        const endDateInput = document.getElementById('end_date');
+        
+        if (startDate) {
+            endDateInput.min = startDate;
+            
+            // If end_date is before start_date, clear it
+            if (endDateInput.value && endDateInput.value < startDate) {
+                endDateInput.value = '';
+            }
+        }
+    });
+</script>
 @endsection

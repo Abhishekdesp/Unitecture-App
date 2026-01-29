@@ -313,6 +313,11 @@ class LeaveController extends Controller
 
         $user = Auth::user();
 
+        // Prevent approval of already rejected leaves
+        if ($leave->status === 'rejected' && $request->status === 'approved') {
+            return back()->withErrors(['error' => 'Cannot approve a rejected leave request. A rejected leave cannot be re-approved.']);
+        }
+
         // Supervisor Approval Logic
         if ($user->isSupervisor()) {
             // Can only approve subordinates
