@@ -187,11 +187,11 @@
             <div class="grid grid-cols-2 gap-4">
                 <div>
                      <label class="block text-sm font-medium text-slate-700 mb-1">From Date</label>
-                     <input type="date" name="start_date" required class="w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
+                     <input type="date" name="start_date" id="start_date" required min="{{ date('Y-m-d') }}" class="w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
                 </div>
                 <div>
                      <label class="block text-sm font-medium text-slate-700 mb-1">To Date</label>
-                     <input type="date" name="end_date" required class="w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
+                     <input type="date" name="end_date" id="end_date" required min="{{ date('Y-m-d') }}" class="w-full rounded-md border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm">
                 </div>
             </div>
 
@@ -200,6 +200,25 @@
                 <p><strong>Note:</strong> Leave type (Paid/Unpaid) will be determined automatically based on your leave balance.</p>
             </div>
 
+            <div>
+                <label class="block text-sm font-medium text-slate-700 mb-1">Leave Category</label>
+                <div class="space-y-2">
+                    <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-md cursor-pointer hover:bg-slate-50">
+                        <input type="radio" name="leave_category" value="planned" required class="w-4 h-4 text-blue-600">
+                        <div>
+                            <p class="font-medium text-slate-700">Planned Leave</p>
+                            <p class="text-xs text-slate-500">Requires 7 days notice</p>
+                        </div>
+                    </label>
+                    <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-md cursor-pointer hover:bg-slate-50">
+                        <input type="radio" name="leave_category" value="emergency" required class="w-4 h-4 text-blue-600">
+                        <div>
+                            <p class="font-medium text-slate-700">Emergency Leave</p>
+                            <p class="text-xs text-slate-500">Only for today or tomorrow</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
 
              <div>
                 <label class="block text-sm font-medium text-slate-700 mb-1">Reason for leave</label>
@@ -219,4 +238,21 @@
         </form>
     </div>
 </div>
+
+<script>
+    // Update end_date min value when start_date changes
+    document.getElementById('start_date').addEventListener('change', function() {
+        const startDate = this.value;
+        const endDateInput = document.getElementById('end_date');
+        
+        if (startDate) {
+            endDateInput.min = startDate;
+            
+            // If end_date is before start_date, clear it
+            if (endDateInput.value && endDateInput.value < startDate) {
+                endDateInput.value = '';
+            }
+        }
+    });
+</script>
 @endsection
