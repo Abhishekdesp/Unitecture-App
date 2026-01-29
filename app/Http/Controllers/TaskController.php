@@ -75,6 +75,23 @@ class TaskController extends Controller
             return $task;
         });
 
+        // Format assignees' profile images
+        $tasks = $tasks->map(function ($task) {
+            $task->assignees = $task->assignees->map(function ($assignee) {
+                if ($assignee->profile_image) {
+                    if (filter_var($assignee->profile_image, FILTER_VALIDATE_URL)) {
+                        $assignee->profile_image_url = $assignee->profile_image;
+                    } else {
+                        $assignee->profile_image_url = asset('storage/' . $assignee->profile_image);
+                    }
+                } else {
+                    $assignee->profile_image_url = null;
+                }
+                return $assignee;
+            });
+            return $task;
+        });
+
         $counts = [
             'all' => $tasks->count(),
             'pending' => $tasks->where('stage', 'pending')->count(),
@@ -103,6 +120,23 @@ class TaskController extends Controller
             ->with(['project', 'assignees'])
             ->latest()
             ->get();
+
+        // Format assignees' profile images
+        $tasks = $tasks->map(function ($task) {
+            $task->assignees = $task->assignees->map(function ($assignee) {
+                if ($assignee->profile_image) {
+                    if (filter_var($assignee->profile_image, FILTER_VALIDATE_URL)) {
+                        $assignee->profile_image_url = $assignee->profile_image;
+                    } else {
+                        $assignee->profile_image_url = asset('storage/' . $assignee->profile_image);
+                    }
+                } else {
+                    $assignee->profile_image_url = null;
+                }
+                return $assignee;
+            });
+            return $task;
+        });
 
         // Format assignees' profile images
         $tasks = $tasks->map(function ($task) {

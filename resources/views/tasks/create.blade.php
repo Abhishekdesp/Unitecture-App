@@ -265,7 +265,7 @@
                                                         <img :src="getProfileImageUrl(employee)"
                                                             :alt="employee.full_name"
                                                             class="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover shrink-0">
-                                                        <span class="text-xs sm:text-sm font-medium text-slate-700 flex-1 min-w-0 truncate" 
+                                                        <span class="text-xs sm:text-sm font-medium text-slate-700 flex-1 min-w-0 truncate"
                                                             :class="isEmployeeSelected(employee.id) ? 'text-slate-400' : ''"
                                                             x-text="employee.full_name"></span>
                                                     </label>
@@ -343,7 +343,7 @@
                                                         <img :src="getProfileImageUrl(employee)"
                                                             :alt="employee.full_name"
                                                             class="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover shrink-0">
-                                                        <span class="text-xs sm:text-sm font-medium text-slate-700 flex-1 min-w-0 truncate" 
+                                                        <span class="text-xs sm:text-sm font-medium text-slate-700 flex-1 min-w-0 truncate"
                                                             :class="isTaggedEmployee(employee.id) ? 'text-slate-400' : ''"
                                                             x-text="employee.full_name"></span>
                                                     </label>

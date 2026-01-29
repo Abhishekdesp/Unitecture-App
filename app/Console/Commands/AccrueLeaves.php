@@ -53,13 +53,30 @@ class AccrueLeaves extends Command
         foreach ($users as $user) {
             $oldBalance = $user->leave_balance;
             
+            // Calculate how many months to accrue (in case we missed months)
+            $monthsToAccrue = 1; // Default to 1 month
+            
+            if ($user->last_accrued_month) {
+                // Calculate the difference in months between last accrual and now
+                $lastAccrued = \Carbon\Carbon::parse($user->last_accrued_month . '-01');
+                $current = \Carbon\Carbon::parse($currentMonth . '-01');
+                $monthsToAccrue = $lastAccrued->diffInMonths($current);
+                
+                if ($monthsToAccrue === 0) {
+                    $monthsToAccrue = 1; // Ensure at least 1 month is credited
+                }
+            }
+            
+            // Calculate total accrual
+            $accrualAmount = $monthsToAccrue * 1.25;
+            
             // Increment balance and update last accrued month
-            $user->increment('leave_balance', 1.25);
+            $user->increment('leave_balance', $accrualAmount);
             $user->update(['last_accrued_month' => $currentMonth]);
             
             $newBalance = $user->leave_balance;
             
-            $this->line("✅ Accrued 1.25 for: <info>{$user->name}</info>");
+            $this->line("✅ Accrued {$accrualAmount} days ({$monthsToAccrue} months) for: <info>{$user->name}</info>");
             $this->line("   [Joined: {$user->joining_date->format('Y-m-d')} | Balance: {$oldBalance} -> {$newBalance}]");
             $count++;
         }
