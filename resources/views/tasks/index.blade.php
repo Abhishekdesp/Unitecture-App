@@ -13,66 +13,64 @@
         <!-- Main Content -->
         <div class="flex-1 flex flex-col h-full overflow-hidden min-w-0">
             <!-- Header & Toolbar -->
-            <header class="bg-white border-b border-slate-100 py-3 sm:py-4 px-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 shrink-0 z-10">
-                <div class="min-w-0">
-                    <h1 class="text-xl sm:text-2xl font-bold text-slate-800 truncate">Tasks</h1>
-                    <p class="text-slate-400 text-xs sm:text-sm font-medium hidden sm:block">Manage and track your assigned tasks</p>
-                </div>
-
-                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <header class="bg-white border-b border-slate-100 px-4 sm:px-6 py-4 sm:py-6 shrink-0 z-10">
+                <div class="flex flex-col gap-3">
+                    <div class="min-w-0">
+                        <h1 class="text-xl sm:text-2xl font-bold text-slate-800 truncate">Tasks</h1>
+                        <p class="text-slate-400 text-xs sm:text-sm font-medium">Manage and track your assigned tasks</p>
+                    </div>
                     @if(Auth::user()->isSupervisor() || Auth::user()->isAdmin())
-                        <a href="{{ route('tasks.create') }}"
-                            class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 sm:gap-2 shadow-lg shadow-indigo-200 transition-all whitespace-nowrap">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                            </svg>
-                            <span class="hidden sm:inline">Add Task</span>
-                            <span class="sm:hidden">Add</span>
-                        </a>
+                        <div>
+                            <a href="{{ route('tasks.create') }}"
+                                class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold shadow-lg shadow-indigo-200 transition-all">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                                <span>Add Task</span>
+                            </a>
+                        </div>
                     @endif
                 </div>
             </header>
 
             <!-- Filters and Search -->
             <div class="bg-white border-b border-slate-100 px-4 sm:px-6 py-3 sm:py-4 shrink-0">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-                    <!-- Filter Buttons -->
-                    <div class="flex flex-wrap items-center gap-2 sm:gap-3 flex-1 min-w-0">
-                        <button @click="filterStatus = 'all'"
-                            class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all border-2 whitespace-nowrap"
-                            :class="filterStatus === 'all' ? 'bg-indigo-50 border-indigo-500 text-indigo-700' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'">
+                <div class="flex flex-col lg:flex-row lg:items-center gap-3 sm:gap-4">
+                    <!-- Filter Tabs -->
+                    <div class="flex flex-wrap items-center gap-4 text-sm font-semibold text-slate-600">
+                        <button @click="filterStatus = 'all'" class="transition-colors"
+                            :class="filterStatus === 'all' ? 'text-indigo-600' : 'hover:text-slate-800'">
                             All (<span x-text="counts.all"></span>)
                         </button>
-                        <button @click="filterStatus = 'pending'"
-                            class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all border-2 whitespace-nowrap"
-                            :class="filterStatus === 'pending' ? 'bg-slate-50 border-slate-400 text-slate-700' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'">
+                        <button @click="filterStatus = 'pending'" class="transition-colors"
+                            :class="filterStatus === 'pending' ? 'text-indigo-600' : 'hover:text-slate-800'">
                             Pending (<span x-text="counts.pending"></span>)
                         </button>
-                        <button @click="filterStatus = 'in_progress'"
-                            class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all border-2 whitespace-nowrap"
-                            :class="filterStatus === 'in_progress' ? 'bg-purple-50 border-purple-400 text-purple-700' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'">
-                            <span class="hidden sm:inline">In Progress</span>
-                            <span class="sm:hidden">Progress</span>
-                            (<span x-text="counts.in_progress"></span>)
+                        <button @click="filterStatus = 'in_progress'" class="transition-colors"
+                            :class="filterStatus === 'in_progress' ? 'text-indigo-600' : 'hover:text-slate-800'">
+                            In Progress (<span x-text="counts.in_progress"></span>)
                         </button>
-                        <button @click="filterStatus = 'completed'"
-                            class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all border-2 whitespace-nowrap"
-                            :class="filterStatus === 'completed' ? 'bg-green-50 border-green-400 text-green-700' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'">
+                        <button @click="filterStatus = 'completed'" class="transition-colors"
+                            :class="filterStatus === 'completed' ? 'text-indigo-600' : 'hover:text-slate-800'">
                             Completed (<span x-text="counts.completed"></span>)
                         </button>
-                        <button @click="filterStatus = 'overdue'"
-                            class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition-all border-2 whitespace-nowrap"
-                            :class="filterStatus === 'overdue' ? 'bg-red-50 border-red-400 text-red-700' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'">
+                        <button @click="filterStatus = 'overdue'" class="transition-colors"
+                            :class="filterStatus === 'overdue' ? 'text-indigo-600' : 'hover:text-slate-800'">
                             Overdue (<span x-text="counts.overdue"></span>)
                         </button>
                     </div>
 
-                    <!-- Search -->
-                    <div class="flex items-center gap-2 shrink-0">
-                        <div class="relative flex-1 sm:flex-initial min-w-[200px] sm:min-w-[250px]">
+                    <!-- Search + Filter Icon -->
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L15 12.414V19a1 1 0 01-1.447.894l-4-2A1 1 0 019 17.999v-5.586L3.293 6.707A1 1 0 013 6V4z"></path>
+                            </svg>
+                        </button>
+                        <div class="relative min-w-[220px]">
                             <input type="text" x-model="search" placeholder="Search tasks..."
-                                class="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 absolute left-2.5 sm:left-3 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                class="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 transform -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                             </svg>
                         </div>
