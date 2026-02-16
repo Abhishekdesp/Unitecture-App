@@ -28,15 +28,16 @@ class AutoAccrueLeaves
             $threeMonthsAgo = $today->copy()->subMonths(3)->toDateString();
 
             // Logic: Active user, joined > 3 months ago, not yet accrued this month
+            // Only update if all conditions are met
             if ($user->status === 'active' && 
                 $user->joining_date->toDateString() <= $threeMonthsAgo && 
                 $user->last_accrued_month !== $currentMonth) {
                 
-                $user->increment('leave_balance', 1.25);
-                $user->update(['last_accrued_month' => $currentMonth]);
-                
-                // Optional: Log it or add a flash message
-                // session()->flash('success', 'Monthly leave credits added automatically!');
+                // Use updateQuietly to avoid triggering model events
+                $user->updateQuietly([
+                    'leave_balance' => $user->leave_balance + 1.25,
+                    'last_accrued_month' => $currentMonth
+                ]);
             }
         }
 

@@ -31,25 +31,8 @@ class LeaveController extends Controller
         // Calculate Used Leaves (Approved & Paid) - including both 'approved' and 'approved_by_superadmin'
         $usedLeaves = $leaves->whereIn('status', ['approved', 'approved_by_superadmin'])->where('leave_type', 'paid')->sum('days');
         
-        // Calculate Earned Leaves based on joining date
-        $joiningDate = \Carbon\Carbon::parse($user->joining_date);
-        $eligibilityDate = $joiningDate->copy()->addMonths(3)->startOfMonth();
-        $currentMonth = now()->startOfMonth();
-        
-        // Only calculate if eligible (3+ months from joining)
-        if ($currentMonth >= $eligibilityDate) {
-            // Total months from eligibility date to current month
-            $monthsEligible = $eligibilityDate->diffInMonths($currentMonth) + 1;
-            $earnedLeaves = $monthsEligible * 1.25;
-            
-            // If earned reaches 25, it resets to 0
-            if ($earnedLeaves >= 25) {
-                $earnedLeaves = 0;
-            }
-        } else {
-            // Not yet eligible
-            $earnedLeaves = 0;
-        }
+        // Use the leave_balance from database (managed by AutoAccrueLeaves middleware)
+        $earnedLeaves = $user->leave_balance;
         
         return view('leaves.index', compact('leaves', 'usedLeaves', 'earnedLeaves'));
     }

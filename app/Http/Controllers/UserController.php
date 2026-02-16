@@ -13,7 +13,9 @@ class UserController extends Controller
     public function create()
     {
         $roles = Role::all();
-        $managers = User::whereIn('role_id', [1, 2, 3])->get(); // Supervisors, Admins, and Super Admins
+        $managers = User::whereIn('role_id', [1, 2, 3])
+            ->select('id', 'full_name', 'email')
+            ->get(); // Supervisors, Admins, and Super Admins
         return view('users.create', compact('roles', 'managers'));
     }
 
@@ -117,7 +119,7 @@ class UserController extends Controller
             'status' => $request->status,
             'telegram_chat_id' => $request->telegram_chat_id,
             'biometric_id' => $request->biometric_id,
-            'leave_balance' => 0, // Default balance for new users
+            'leave_balance' => $this->calculateLeaveBalance($request->joining_date), // Calculate based on joining date
             'profile_image' => $imageUrl,
         ]);
 
@@ -157,7 +159,9 @@ class UserController extends Controller
         }
         $user = User::findOrFail($id);
         $roles = Role::all();
-        $managers = User::whereIn('role_id', [1, 2, 3])->get(); // Supervisors, Admins, and Super Admins
+        $managers = User::whereIn('role_id', [1, 2, 3])
+            ->select('id', 'full_name', 'email')
+            ->get(); // Supervisors, Admins, and Super Admins
         return view('users.edit', compact('user', 'roles', 'managers'));
     }
 
