@@ -14,7 +14,8 @@ class UserController extends Controller
     {
         $roles = Role::all();
         $managers = User::whereIn('role_id', [1, 2, 3])
-            ->select('id', 'full_name', 'email')
+            ->with('role')
+            ->select('id', 'full_name', 'email', 'role_id')
             ->get(); // Supervisors, Admins, and Super Admins
         return view('users.create', compact('roles', 'managers'));
     }
@@ -160,7 +161,8 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         $roles = Role::all();
         $managers = User::whereIn('role_id', [1, 2, 3])
-            ->select('id', 'full_name', 'email')
+            ->with('role')
+            ->select('id', 'full_name', 'email', 'role_id')
             ->get(); // Supervisors, Admins, and Super Admins
         return view('users.edit', compact('user', 'roles', 'managers'));
     }
