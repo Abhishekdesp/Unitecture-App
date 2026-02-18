@@ -714,7 +714,10 @@ class TaskController extends Controller
         $task->save();
 
         // Notify assignees and tagged users via Telegram about status change
-        if ($oldStatus !== $task->status) {
+        // Only send notification when explicitly requested (notify=true, default true for backwards compat)
+        // The modal status toggle passes notify=false; Save & Close passes notify=true
+        $shouldNotify = $request->input('notify', true);
+        if ($oldStatus !== $task->status && $shouldNotify) {
             try {
                 /** @var \App\Services\TelegramService $telegram */
                 $telegram = new TelegramService('task');

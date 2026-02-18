@@ -4,10 +4,10 @@
     <div class="flex h-screen bg-[#F8F9FB] overflow-hidden"
         x-data="taskManager({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ json_encode($counts) }}, {{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? 'true' : 'false' }}, {{ json_encode($employees ?? []) }}, {{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? 'true' : 'false' }}, {{ Auth::id() }}, {{ json_encode($scope ?? 'assigned') }}, {{ isset($showTeamToggle) && $showTeamToggle ? 'true' : 'false' }}, {{ isset($showAllToggle) && $showAllToggle ? 'true' : 'false' }})"
         x-init="
-                                            @if(session('success'))
-                                                showToast('{{ addslashes(session('success')) }}', 'success');
-                                            @endif
-                                         ">
+                                                    @if(session('success'))
+                                                        showToast('{{ addslashes(session('success')) }}', 'success');
+                                                    @endif
+                                                 ">
         <!-- Sidebar -->
         @php
             $userRole = 'employee';
@@ -193,28 +193,37 @@
             </div>
 
             <!-- Toast Notification - PROFESSIONAL LARGE MODAL -->
-            <div x-show="toast.show" x-transition class="fixed inset-0 flex items-center justify-center p-4 z-50 bg-black/40 backdrop-blur-sm" style="display: none;" @click.self="toast.show = false">
-                <div class="bg-white rounded-3xl shadow-2xl p-8 sm:p-12 max-w-lg border-l-8 transform transition-all" 
-                     :class="toast.type === 'success' ? 'border-emerald-500' : 'border-red-500'">
+            <div x-show="toast.show" x-transition
+                class="fixed inset-0 flex items-center justify-center p-4 z-50 bg-black/40 backdrop-blur-sm"
+                style="display: none;" @click.self="toast.show = false">
+                <div class="bg-white rounded-3xl shadow-2xl p-8 sm:p-12 max-w-lg border-l-8 transform transition-all"
+                    :class="toast.type === 'success' ? 'border-emerald-500' : 'border-red-500'">
                     <div class="flex items-start justify-between gap-6">
                         <!-- Message Content -->
                         <div class="flex-1">
                             <!-- Title -->
-                            <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mb-2" x-show="toast.type === 'success'">Success!</h2>
-                            <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mb-2" x-show="toast.type === 'error'">Error</h2>
-                            
+                            <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mb-2"
+                                x-show="toast.type === 'success'">Success!</h2>
+                            <h2 class="text-3xl sm:text-4xl font-black text-slate-900 mb-2" x-show="toast.type === 'error'">
+                                Error</h2>
+
                             <!-- Message -->
-                            <p class="text-lg sm:text-xl text-slate-700 font-semibold leading-relaxed" x-text="toast.message"></p>
-                            
+                            <p class="text-lg sm:text-xl text-slate-700 font-semibold leading-relaxed"
+                                x-text="toast.message"></p>
+
                             <!-- Subtext -->
-                            <p class="text-sm sm:text-base text-slate-500 font-medium mt-3" x-show="toast.type === 'success'">Your action has been completed successfully</p>
-                            <p class="text-sm sm:text-base text-slate-500 font-medium mt-3" x-show="toast.type === 'error'">Please check your input and try again, or contact support</p>
+                            <p class="text-sm sm:text-base text-slate-500 font-medium mt-3"
+                                x-show="toast.type === 'success'">Your action has been completed successfully</p>
+                            <p class="text-sm sm:text-base text-slate-500 font-medium mt-3" x-show="toast.type === 'error'">
+                                Please check your input and try again, or contact support</p>
                         </div>
-                        
+
                         <!-- Close Button -->
-                        <button type="button" @click="toast.show = false" class="flex-shrink-0 text-slate-400 hover:text-slate-600 transition-colors">
+                        <button type="button" @click="toast.show = false"
+                            class="flex-shrink-0 text-slate-400 hover:text-slate-600 transition-colors">
                             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12"></path>
                             </svg>
                         </button>
                     </div>
@@ -235,19 +244,20 @@
                                     x-text="task.project?.name || 'No Project'"></div>
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold"
                                     :class="{
-                                                                        'bg-red-100 text-red-700': task.priority === 'high',
-                                                                        'bg-yellow-100 text-yellow-700': task.priority === 'medium',
-                                                                        'bg-green-100 text-green-700': task.priority === 'low',
-                                                                        'bg-purple-100 text-purple-700': task.priority === 'free'
-                                                                    }"
+                                                                                'bg-red-100 text-red-700': task.priority === 'high',
+                                                                                'bg-yellow-100 text-yellow-700': task.priority === 'medium',
+                                                                                'bg-green-100 text-green-700': task.priority === 'low',
+                                                                                'bg-purple-100 text-purple-700': task.priority === 'free'
+                                                                            }"
                                     x-text="task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Normal'">
                                 </span>
                             </div>
 
                             <!-- Description -->
                             <p class="mt-3 text-lg font-semibold leading-snug line-clamp-1" :class="task.status === 'closed'
-                                                                    ? 'text-slate-400 line-through'
-                                                                    : 'text-slate-900'" :title="task.description || ''"
+                                                                            ? 'text-slate-400 line-through'
+                                                                            : 'text-slate-900'"
+                                :title="task.description || ''"
                                 x-text="(task.description || '').length > 30 ? (task.description || '').substring(0, 30) + '...' : (task.description || '')">
                             </p>
 
@@ -313,11 +323,11 @@
                                     class="p-3 sm:p-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white rounded-t-lg sm:rounded-t-xl">
                                     <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                                         <div class="w-2 h-2 sm:w-3 sm:h-3 rounded-full shrink-0" :class="{
-                                                                                'bg-red-500': stage === 'overdue',
-                                                                                'bg-yellow-500': stage === 'pending',
-                                                                                'bg-blue-500': stage === 'in_progress',
-                                                                                'bg-green-500': stage === 'completed'
-                                                                            }"></div>
+                                                                                        'bg-red-500': stage === 'overdue',
+                                                                                        'bg-yellow-500': stage === 'pending',
+                                                                                        'bg-blue-500': stage === 'in_progress',
+                                                                                        'bg-green-500': stage === 'completed'
+                                                                                    }"></div>
                                         <span class="text-xs sm:text-sm font-bold text-slate-700 uppercase truncate"
                                             x-text="formatStage(stage)"></span>
                                         <span
@@ -340,18 +350,18 @@
                                                     <span
                                                         class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded border shrink-0"
                                                         :class="{
-                                                                                        'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
-                                                                                        'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
-                                                                                        'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
-                                                                                        'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
-                                                                                    }"
+                                                                                                'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
+                                                                                                'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
+                                                                                                'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
+                                                                                                'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
+                                                                                            }"
                                                         x-text="task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Normal'"></span>
                                                 </div>
                                             </div>
                                             <p class="text-xs sm:text-sm font-bold leading-tight mb-1.5 sm:mb-2 line-clamp-2 break-words"
                                                 :class="task.status === 'closed'
-                                                                                   ? 'text-slate-400 line-through'
-                                                                                   : 'text-slate-800'"
+                                                                                           ? 'text-slate-400 line-through'
+                                                                                           : 'text-slate-800'"
                                                 x-text="(task.description || '').substring(0, 60) + ((task.description || '').length > 60 ? '...' : '')">
                                             </p>
                                             <div
@@ -438,8 +448,8 @@
                                             x-text="task.project?.project_code || 'N/A'"></td>
                                         <td class="px-3 sm:px-4 py-2 sm:py-3 min-w-[200px]">
                                             <div class="font-medium break-words line-clamp-2" :class="task.status === 'closed'
-                                                                                     ? 'text-slate-400 line-through'
-                                                                                     : 'text-slate-900'"
+                                                                                             ? 'text-slate-400 line-through'
+                                                                                             : 'text-slate-900'"
                                                 x-text="(task.description || '').substring(0, 80) + ((task.description || '').length > 80 ? '...' : '')">
                                             </div>
                                         </td>
@@ -518,11 +528,11 @@
                                         <span
                                             class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider mb-2"
                                             :class="{
-                                                                              'bg-red-50 text-red-600': selectedTask.priority === 'high',
-                                                                              'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
-                                                                              'bg-green-50 text-green-600': selectedTask.priority === 'low',
-                                                                              'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
-                                                                          }" x-text="selectedTask.priority"></span>
+                                                                                      'bg-red-50 text-red-600': selectedTask.priority === 'high',
+                                                                                      'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
+                                                                                      'bg-green-50 text-green-600': selectedTask.priority === 'low',
+                                                                                      'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
+                                                                                  }" x-text="selectedTask.priority"></span>
                                         <h2 class="text-lg sm:text-xl font-bold text-slate-900 break-words"
                                             x-text="(selectedTask.description || '').substring(0, 120) + ((selectedTask.description || '').length > 120 ? '...' : '')">
                                         </h2>
@@ -553,7 +563,8 @@
                                             <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
                                                 Status</h3>
 
-                                            <select @change="updateStatus(selectedTask.id, $event.target.value)"
+                                            <select
+                                                @change="pendingStatusChanged = true; updateStatus(selectedTask.id, $event.target.value, false)"
                                                 class="w-full rounded-lg border-slate-200 text-sm font-medium focus:ring-indigo-500 focus:border-indigo-500 bg-slate-50"
                                                 :disabled="selectedTask.status === 'closed'">
                                                 <option :value="selectedTask.status" :selected="true"
@@ -853,6 +864,7 @@
                 newComment: '',
                 isPostingComment: false,
                 saving: false,
+                pendingStatusChanged: false,
                 editAssignees: [],
                 editTagged: [],
                 initialAssigneeIds: [],
@@ -942,9 +954,29 @@
                         if (this.canEditDue && this.editEndDate) await this.saveDue(taskId);
                         if (this.newComment.trim()) await this.submitComment(taskId);
                         if (this.canEditDue && this.peopleChanged()) await this.savePeople(taskId);
+                        // If status was changed via the modal dropdown, send the Telegram notification now
+                        if (this.pendingStatusChanged && this.selectedTask) {
+                            await this.notifyStatusChange(taskId, this.selectedTask.status);
+                        }
+                        this.pendingStatusChanged = false;
                         this.selectedTask = null;
                     } finally {
                         this.saving = false;
+                    }
+                },
+
+                async notifyStatusChange(taskId, status) {
+                    try {
+                        await fetch(`/tasks/${taskId}/status`, {
+                            method: 'PATCH',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                            },
+                            body: JSON.stringify({ status: status, notify: true })
+                        });
+                    } catch (e) {
+                        console.error('Failed to send status notification', e);
                     }
                 },
 
@@ -1282,7 +1314,7 @@
                     return 'https://ui-avatars.com/api/?name=' + encodeURIComponent(name) + '&background=6366f1&color=fff&size=128';
                 },
 
-                async updateStatus(taskId, newStatus) {
+                async updateStatus(taskId, newStatus, notify = true) {
                     const task = this.tasks.find(t => t.id === taskId);
                     if (!task) return;
                     const oldStatus = task.status;
@@ -1299,7 +1331,7 @@
                                 'Content-Type': 'application/json',
                                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                             },
-                            body: JSON.stringify({ status: newStatus })
+                            body: JSON.stringify({ status: newStatus, notify: notify })
                         });
 
                         if (!response.ok) throw new Error();
@@ -1365,6 +1397,7 @@
                 },
 
                 openModal(task) {
+                    this.pendingStatusChanged = false;
                     this.selectedTask = task;
                     this.editAssignees = (task.assignees || []).map(a => ({ ...a }));
                     this.editTagged = (task.taggedUsers || []).map(t => ({ ...t }));
