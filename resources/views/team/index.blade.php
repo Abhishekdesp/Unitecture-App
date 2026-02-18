@@ -57,7 +57,7 @@
                                                         {{ $member->full_name }}
                                                     </h3>
                                                     <p class="text-sm text-indigo-600 font-medium">{{ $member->role->name ?? 'Employee' }}</p>
-                                                    @if($member->reporting_to === auth()->id())
+                                                    @if($member->reporting_to == auth()->id())
                                                         <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">Primary</span>
                                                     @else
                                                         <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-600">Secondary</span>
