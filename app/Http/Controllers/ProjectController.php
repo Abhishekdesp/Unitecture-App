@@ -102,6 +102,42 @@ class ProjectController extends Controller
         $project->created_by = Auth::id();
         $project->save();
 
+        // Notify supervisors/admins about the new project via task bot
+        try {
+            $telegram = new TelegramService('task');
+            $creator = Auth::user();
+
+            $recipients = User::whereIn('role_id', [1, 2, 3])
+                ->whereNotNull('telegram_chat_id')
+                ->get();
+
+            if ($recipients->isNotEmpty()) {
+                foreach ($recipients as $recipient) {
+                    $lines = [];
+                    $lines[] = '🏗️ <b>New project created</b>';
+                    $lines[] = '';
+                    $lines[] = '<b>Project:</b> ' . e($project->name) . ' (' . e($project->project_code) . ')';
+                    $lines[] = '<b>Department:</b> ' . e($project->department);
+                    $lines[] = '<b>Location:</b> ' . e($project->location);
+                    if ($project->start_date) {
+                        $lines[] = '<b>Start:</b> ' . e($project->start_date);
+                    }
+                    if ($project->end_date) {
+                        $lines[] = '<b>End:</b> ' . e($project->end_date);
+                    }
+                    if ($creator) {
+                        $lines[] = '<b>Created by:</b> ' . e($creator->name);
+                    }
+                    $lines[] = '';
+                    $lines[] = 'Open the Unitecture app to view full project details.';
+
+                    $telegram->sendMessage($recipient->telegram_chat_id, implode("\n", $lines));
+                }
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Failed to send Telegram project creation notifications: ' . $e->getMessage());
+        }
+
         return redirect()->route('projects.index')->with('success', 'Project created successfully!');
     }
 
@@ -149,10 +185,10 @@ class ProjectController extends Controller
         $project->fill($validated);
         $project->save();
 
-        // Notify supervisors/admins about the update (Telegram, if mapped)
+        // Notify supervisors/admins about the update via task bot
         try {
             /** @var TelegramService $telegram */
-            $telegram = app(TelegramService::class);
+            $telegram = new TelegramService('task');
             $editor = Auth::user();
 
             $recipients = User::whereIn('role_id', [1, 2, 3])
@@ -203,6 +239,35 @@ class ProjectController extends Controller
         $project->is_parked = true;
         $project->save();
 
+        // Notify supervisors/admins about the park action via task bot
+        try {
+            $telegram = new TelegramService('task');
+            $actor = Auth::user();
+
+            $recipients = User::whereIn('role_id', [1, 2, 3])
+                ->whereNotNull('telegram_chat_id')
+                ->get();
+
+            if ($recipients->isNotEmpty()) {
+                foreach ($recipients as $recipient) {
+                    $lines = [];
+                    $lines[] = '🅿️ <b>Project parked</b>';
+                    $lines[] = '';
+                    $lines[] = '<b>Project:</b> ' . e($project->name) . ' (' . e($project->project_code) . ')';
+                    $lines[] = '<b>Department:</b> ' . e($project->department);
+                    if ($actor) {
+                        $lines[] = '<b>Parked by:</b> ' . e($actor->name);
+                    }
+                    $lines[] = '';
+                    $lines[] = 'This project and its tasks are now hidden from all views.';
+
+                    $telegram->sendMessage($recipient->telegram_chat_id, implode("\n", $lines));
+                }
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Failed to send Telegram project park notifications: ' . $e->getMessage());
+        }
+
         return redirect()->route('projects.index')->with('success', 'Project parked successfully! It is now hidden from all views.');
     }
 
@@ -219,6 +284,35 @@ class ProjectController extends Controller
         $project = Project::withoutGlobalScope('exclude_parked')->findOrFail($id);
         $project->is_parked = false;
         $project->save();
+
+        // Notify supervisors/admins about the unpark action via task bot
+        try {
+            $telegram = new TelegramService('task');
+            $actor = Auth::user();
+
+            $recipients = User::whereIn('role_id', [1, 2, 3])
+                ->whereNotNull('telegram_chat_id')
+                ->get();
+
+            if ($recipients->isNotEmpty()) {
+                foreach ($recipients as $recipient) {
+                    $lines = [];
+                    $lines[] = '✅ <b>Project unparked</b>';
+                    $lines[] = '';
+                    $lines[] = '<b>Project:</b> ' . e($project->name) . ' (' . e($project->project_code) . ')';
+                    $lines[] = '<b>Department:</b> ' . e($project->department);
+                    if ($actor) {
+                        $lines[] = '<b>Unparked by:</b> ' . e($actor->name);
+                    }
+                    $lines[] = '';
+                    $lines[] = 'This project and its tasks are now visible again.';
+
+                    $telegram->sendMessage($recipient->telegram_chat_id, implode("\n", $lines));
+                }
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Failed to send Telegram project unpark notifications: ' . $e->getMessage());
+        }
 
         return redirect()->route('projects.index')->with('success', 'Project unparked successfully!');
     }

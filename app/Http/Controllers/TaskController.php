@@ -524,6 +524,57 @@ class TaskController extends Controller
             $task->assignees()->attach($request->assignees, ['type' => 'assignee']);
         }
 
+        // Notify supervisors/admins about the new task via task bot
+        try {
+            $telegram = new TelegramService('task');
+            $creator = Auth::user();
+            $project = $task->project()->first();
+            $task->loadMissing('assignees');
+
+            $recipients = User::whereIn('role_id', [1, 2, 3])
+                ->whereNotNull('telegram_chat_id')
+                ->get();
+
+            if ($recipients->isNotEmpty()) {
+                $assigneeNames = $task->assignees->map(fn($u) => $u->full_name ?? $u->name)->implode(', ');
+
+                foreach ($recipients as $recipient) {
+                    $lines = [];
+                    $lines[] = '📋 <b>New task created</b>';
+                    $lines[] = '';
+                    $lines[] = '<b>Task:</b> ' . e(Str::limit($task->description, 80));
+
+                    if ($project) {
+                        $lines[] = '<b>Project:</b> ' . e($project->name) . ' (' . e($project->project_code) . ')';
+                    }
+
+                    if ($assigneeNames) {
+                        $lines[] = '<b>Assigned to:</b> ' . e($assigneeNames);
+                    }
+
+                    if ($task->end_date) {
+                        $due = Carbon::parse($task->end_date)->format('d M Y H:i');
+                        $lines[] = '<b>Due:</b> ' . $due;
+                    }
+
+                    if ($task->priority) {
+                        $lines[] = '<b>Priority:</b> ' . ucfirst($task->priority);
+                    }
+
+                    if ($creator) {
+                        $lines[] = '<b>Created by:</b> ' . e($creator->full_name ?? $creator->name);
+                    }
+
+                    $lines[] = '';
+                    $lines[] = 'View tasks: <a href="' . self::TASKS_APP_LINK . '">' . self::TASKS_APP_LINK . '</a>';
+
+                    $telegram->sendMessage($recipient->telegram_chat_id, implode("\n", $lines));
+                }
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Failed to send Telegram task creation notifications: ' . $e->getMessage());
+        }
+
         // Attach Tagged Users
         if ($request->has('tagged') && is_array($request->tagged) && !empty($request->tagged)) {
             $task->taggedUsers()->attach($request->tagged, ['type' => 'tagged']);
