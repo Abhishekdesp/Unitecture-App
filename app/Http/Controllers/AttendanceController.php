@@ -324,7 +324,7 @@ class AttendanceController extends Controller
     public function manualAccess()
     {
         $user = Auth::user();
-        $myRequests = $user->manualRequests()->orderBy('created_at', 'desc')->paginate(10);
+        $myRequests = $user->manualRequests()->where('status', '!=', 'cancelled')->orderBy('created_at', 'desc')->paginate(10);
 
         $role = match ((int) $user->role_id) {
             2, 3 => 'admin',
