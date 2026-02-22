@@ -4,10 +4,10 @@
     <div class="flex h-screen bg-[#F8F9FB] overflow-hidden"
         x-data="taskManager({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ json_encode($counts) }}, {{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? 'true' : 'false' }}, {{ json_encode($employees ?? []) }}, {{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? 'true' : 'false' }}, {{ Auth::id() }}, {{ json_encode($scope ?? 'assigned') }}, {{ isset($showTeamToggle) && $showTeamToggle ? 'true' : 'false' }}, {{ isset($showAllToggle) && $showAllToggle ? 'true' : 'false' }})"
         x-init="
-                                                                @if(session('success'))
-                                                                    showToast('{{ addslashes(session('success')) }}', 'success');
-                                                                @endif
-                                                             ">
+                                                                    @if(session('success'))
+                                                                        showToast('{{ addslashes(session('success')) }}', 'success');
+                                                                    @endif
+                                                                 ">
         <!-- Sidebar -->
         @php
             $userRole = 'employee';
@@ -119,30 +119,30 @@
                     <!-- Filter Buttons -->
                     <div class="flex items-center gap-2 flex-wrap">
                         <button @click="filterStatus = 'all'"
-                            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all border whitespace-nowrap"
+                            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all border whitespace-nowrap"
                             :class="filterStatus === 'all' ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'">
                             All Tasks <span x-text="counts.all" class="ml-1 font-bold"></span>
                         </button>
                         <button @click="filterStatus = 'overdue'"
-                            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all border flex items-center gap-2 whitespace-nowrap"
+                            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all border flex items-center gap-2 whitespace-nowrap"
                             :class="filterStatus === 'overdue' ? 'bg-red-50 border-red-200 text-red-700' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'">
                             <span class="w-2 h-2 rounded-full bg-red-500"></span>
                             Overdue <span x-text="counts.overdue" class="ml-1 font-bold"></span>
                         </button>
                         <button @click="filterStatus = 'pending'"
-                            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all border flex items-center gap-2 whitespace-nowrap"
+                            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all border flex items-center gap-2 whitespace-nowrap"
                             :class="filterStatus === 'pending' ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'">
                             <span class="w-2.5 h-2.5 rounded-full" style="background-color: #FBBF24;"></span>
                             Pending <span x-text="counts.pending" class="ml-1 font-bold"></span>
                         </button>
                         <button @click="filterStatus = 'in_progress'"
-                            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all border flex items-center gap-2 whitespace-nowrap"
+                            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all border flex items-center gap-2 whitespace-nowrap"
                             :class="filterStatus === 'in_progress' ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'">
                             <span class="w-2 h-2 rounded-full bg-blue-500"></span>
                             In Progress <span x-text="counts.in_progress" class="ml-1 font-bold"></span>
                         </button>
                         <button @click="filterStatus = 'completed'"
-                            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all border flex items-center gap-2 whitespace-nowrap"
+                            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all border flex items-center gap-2 whitespace-nowrap"
                             :class="filterStatus === 'completed' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300'">
                             <span class="w-2 h-2 rounded-full bg-green-500"></span>
                             Completed <span x-text="counts.completed" class="ml-1 font-bold"></span>
@@ -305,28 +305,28 @@
                             <div class="flex items-start justify-between gap-3">
                                 <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide"
                                     x-text="task.project?.name || 'No Project'"></div>
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold"
                                     :class="{
-                                                                                            'bg-red-100 text-red-700': task.priority === 'high',
-                                                                                            'bg-yellow-100 text-yellow-700': task.priority === 'medium',
-                                                                                            'bg-green-100 text-green-700': task.priority === 'low',
-                                                                                            'bg-purple-100 text-purple-700': task.priority === 'free'
-                                                                                        }"
+                                                                                                'bg-red-100 text-red-700': task.priority === 'high',
+                                                                                                'bg-yellow-100 text-yellow-700': task.priority === 'medium',
+                                                                                                'bg-green-100 text-green-700': task.priority === 'low',
+                                                                                                'bg-purple-100 text-purple-700': task.priority === 'free'
+                                                                                            }"
                                     x-text="task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Normal'">
                                 </span>
                             </div>
 
                             <!-- Description -->
                             <p class="mt-3 text-lg font-semibold leading-snug line-clamp-1" :class="task.status === 'closed'
-                                                                                        ? 'text-slate-400 line-through'
-                                                                                        : 'text-slate-900'"
+                                                                                            ? 'text-slate-400 line-through'
+                                                                                            : 'text-slate-900'"
                                 :title="task.description || ''"
                                 x-text="(task.description || '').length > 30 ? (task.description || '').substring(0, 30) + '...' : (task.description || '')">
                             </p>
 
                             <!-- Status row -->
                             <div class="mt-4 mb-3 flex flex-wrap items-center gap-2">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold"
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold"
                                     :class="getStatusBadgeColor(task.status)" x-text="formatStatus(task.status)"></span>
                             </div>
 
@@ -339,7 +339,7 @@
                                             <img :src="getProfileImageUrl(assignee)"
                                                 :alt="assignee.full_name || assignee.name"
                                                 :title="assignee.full_name || assignee.name"
-                                                class="w-8 h-8 rounded-full border-2 border-white object-cover shadow-sm">
+                                                class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm">
                                         </template>
                                         <template x-if="task.assignees.length > 3">
                                             <div class="w-8 h-8 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600 shadow-sm"
@@ -386,11 +386,11 @@
                                     class="p-3 sm:p-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white rounded-t-lg sm:rounded-t-xl">
                                     <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                                         <div class="w-2 h-2 sm:w-3 sm:h-3 rounded-full shrink-0" :class="{
-                                                                                                    'bg-red-500': stage === 'overdue',
-                                                                                                    'bg-yellow-500': stage === 'pending',
-                                                                                                    'bg-blue-500': stage === 'in_progress',
-                                                                                                    'bg-green-500': stage === 'completed'
-                                                                                                }"></div>
+                                                                                                        'bg-red-500': stage === 'overdue',
+                                                                                                        'bg-yellow-500': stage === 'pending',
+                                                                                                        'bg-blue-500': stage === 'in_progress',
+                                                                                                        'bg-green-500': stage === 'completed'
+                                                                                                    }"></div>
                                         <span class="text-xs sm:text-sm font-bold text-slate-700 uppercase truncate"
                                             x-text="formatStage(stage)"></span>
                                         <span
@@ -411,20 +411,20 @@
                                                         class="text-[9px] sm:text-[10px] text-slate-500 truncate max-w-full"
                                                         x-text="task.project?.name || 'No Project'"></span>
                                                     <span
-                                                        class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded border shrink-0"
+                                                        class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md border shrink-0"
                                                         :class="{
-                                                                                                            'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
-                                                                                                            'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
-                                                                                                            'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
-                                                                                                            'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
-                                                                                                        }"
+                                                                                                                'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
+                                                                                                                'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
+                                                                                                                'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
+                                                                                                                'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
+                                                                                                            }"
                                                         x-text="task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Normal'"></span>
                                                 </div>
                                             </div>
                                             <p class="text-xs sm:text-sm font-bold leading-tight mb-1.5 sm:mb-2 line-clamp-2 break-words"
                                                 :class="task.status === 'closed'
-                                                                                                       ? 'text-slate-400 line-through'
-                                                                                                       : 'text-slate-800'"
+                                                                                                           ? 'text-slate-400 line-through'
+                                                                                                           : 'text-slate-800'"
                                                 x-text="(task.description || '').substring(0, 60) + ((task.description || '').length > 60 ? '...' : '')">
                                             </p>
                                             <div
@@ -448,7 +448,7 @@
                                                         <img :src="getProfileImageUrl(assignee)"
                                                             :alt="assignee.full_name || assignee.name"
                                                             :title="assignee.full_name || assignee.name"
-                                                            class="w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 border-white object-cover shadow-sm">
+                                                            class="w-5 h-5 sm:w-6 sm:h-6 rounded-full object-cover border-2 border-white shadow-sm">
                                                     </template>
                                                     <template x-if="task.assignees.length > 3">
                                                         <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[9px] sm:text-[10px] font-bold text-slate-600"
@@ -512,14 +512,14 @@
                                         <td class="px-3 sm:px-4 py-2 sm:py-3 min-w-[200px]">
                                             <div class="font-medium break-words line-clamp-2"
                                                 :class="task.status === 'closed'
-                                                                                                         ? 'text-slate-400 line-through'
-                                                                                                         : 'text-slate-900'"
+                                                                                                             ? 'text-slate-400 line-through'
+                                                                                                             : 'text-slate-900'"
                                                 x-text="(task.description || '').substring(0, 80) + ((task.description || '').length > 80 ? '...' : '')">
                                             </div>
                                         </td>
                                         <td class="px-3 sm:px-4 py-2 sm:py-3 whitespace-nowrap" @click.stop>
                                             <select @change="updateStatus(task.id, $event.target.value)"
-                                                class="text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full border-0 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                                                class="text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md border-0 focus:ring-2 focus:ring-blue-500 cursor-pointer"
                                                 :class="getStatusSelectColor(task.status)" :value="task.status"
                                                 :disabled="task.status === 'closed'">
                                                 <option :value="task.status" :selected="true"
@@ -532,7 +532,7 @@
                                         </td>
                                         <td class="px-3 sm:px-4 py-2 sm:py-3 whitespace-nowrap">
                                             <span
-                                                class="inline-flex items-center px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold"
+                                                class="inline-flex items-center px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-bold"
                                                 :class="getStageSelectColor(task.stage)"
                                                 x-text="formatStage(task.stage)"></span>
                                         </td>
@@ -542,7 +542,7 @@
                                                     <img :src="getProfileImageUrl(assignee)"
                                                         :alt="assignee.full_name || assignee.name"
                                                         :title="assignee.full_name || assignee.name"
-                                                        class="w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 border-white object-cover shadow-sm">
+                                                        class="w-6 h-6 sm:w-8 sm:h-8 rounded-full object-cover border-2 border-white shadow-sm">
                                                 </template>
                                                 <template x-if="task.assignees.length > 3">
                                                     <div class="w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 border-white bg-slate-100 flex items-center justify-center text-[10px] sm:text-xs font-bold text-slate-600"
@@ -557,7 +557,7 @@
                                             x-text="formatDateTime(task.end_date)"></td>
                                         <td class="px-3 sm:px-4 py-2 sm:py-3 whitespace-nowrap">
                                             <span
-                                                class="inline-flex items-center px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold"
+                                                class="inline-flex items-center px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-bold"
                                                 :class="getPriorityColor(task.priority)"
                                                 x-text="task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Normal'"></span>
                                         </td>
@@ -590,13 +590,13 @@
                                 <div class="p-4 sm:p-6 border-b border-slate-100 flex justify-between items-start gap-3">
                                     <div class="min-w-0 flex-1">
                                         <span
-                                            class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider mb-2"
+                                            class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider mb-2"
                                             :class="{
-                                                                                                  'bg-red-50 text-red-600': selectedTask.priority === 'high',
-                                                                                                  'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
-                                                                                                  'bg-green-50 text-green-600': selectedTask.priority === 'low',
-                                                                                                  'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
-                                                                                              }"
+                                                                                                      'bg-red-50 text-red-600': selectedTask.priority === 'high',
+                                                                                                      'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
+                                                                                                      'bg-green-50 text-green-600': selectedTask.priority === 'low',
+                                                                                                      'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
+                                                                                                  }"
                                             x-text="selectedTask.priority"></span>
                                         <h2 class="text-lg sm:text-xl font-bold text-slate-900 break-words"
                                             x-text="(selectedTask.description || '').substring(0, 120) + ((selectedTask.description || '').length > 120 ? '...' : '')">
@@ -645,7 +645,7 @@
                                             <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Stage
                                             </h3>
                                             <span
-                                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold"
+                                                class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold"
                                                 :class="getStageBadgeColor(selectedTask.stage)"
                                                 x-text="formatStage(selectedTask.stage)"></span>
 

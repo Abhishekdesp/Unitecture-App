@@ -327,23 +327,23 @@
                                                     <div>
                                                         @if($leave->status === 'pending')
                                                             <span style="background-color: #FB923C;"
-                                                                class="text-white text-xs font-bold py-1.5 px-3 rounded-full">Pending</span>
+                                                                class="text-white text-xs font-bold py-1.5 px-3 rounded-md">Pending</span>
                                                         @elseif($leave->status === 'approved' || $leave->status === 'approved_by_superadmin')
                                                             <span style="background-color: #4ADE80;"
-                                                                class="text-white text-xs font-bold py-1.5 px-3 rounded-full">Approved</span>
+                                                                class="text-white text-xs font-bold py-1.5 px-3 rounded-md">Approved</span>
                                                         @elseif($leave->status === 'approved_by_supervisor')
                                                             <span style="background-color: #60A5FA;"
-                                                                class="text-white text-xs font-bold py-1.5 px-3 rounded-full">Pending
+                                                                class="text-white text-xs font-bold py-1.5 px-3 rounded-md">Pending
                                                                 Admin</span>
                                                         @elseif($leave->status === 'rejected')
                                                             <span style="background-color: #F87171;"
-                                                                class="text-white text-xs font-bold py-1.5 px-3 rounded-full">Rejected</span>
+                                                                class="text-white text-xs font-bold py-1.5 px-3 rounded-md">Rejected</span>
                                                         @elseif($leave->status === 'cancelled')
                                                             <span
-                                                                class="bg-slate-300 text-slate-800 text-xs font-bold py-1.5 px-3 rounded-full">Cancelled</span>
+                                                                class="bg-slate-300 text-slate-800 text-xs font-bold py-1.5 px-3 rounded-md">Cancelled</span>
                                                         @else
                                                             <span
-                                                                class="bg-slate-200 text-slate-800 text-xs font-bold py-1.5 px-3 rounded-full">{{ ucfirst(str_replace('_', ' ', $leave->status)) }}</span>
+                                                                class="bg-slate-200 text-slate-800 text-xs font-bold py-1.5 px-3 rounded-md">{{ ucfirst(str_replace('_', ' ', $leave->status)) }}</span>
                                                         @endif
                                                     </div>
 
