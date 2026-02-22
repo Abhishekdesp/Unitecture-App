@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="flex h-screen bg-gray-50 overflow-hidden" >
+    <div class="flex h-screen bg-gray-50 overflow-hidden">
         <x-sidebar :role="Auth::user()->isAdmin() ? 'admin' : (Auth::user()->isSupervisor() ? 'supervisor' : 'employee')" />
 
         <div class="flex-1 flex flex-col overflow-hidden transition-all duration-300">
@@ -92,10 +92,10 @@
                                         </div>
                                         <div class="flex items-center gap-2">
                                             <span
-                                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold
-                                                                                                {{ $project->status === 'active' ? 'bg-green-100 text-green-700' : '' }}
-                                                                                                {{ $project->status === 'completed' ? 'bg-blue-100 text-blue-700' : '' }}
-                                                                                                {{ $project->status === 'archived' ? 'bg-slate-100 text-slate-700' : '' }}">
+                                                class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold
+                                                                                                            {{ $project->status === 'active' ? 'bg-green-100 text-green-700' : '' }}
+                                                                                                            {{ $project->status === 'completed' ? 'bg-blue-100 text-blue-700' : '' }}
+                                                                                                            {{ $project->status === 'archived' ? 'bg-slate-100 text-slate-700' : '' }}">
                                                 {{ ucfirst($project->status) }}
                                             </span>
                                             @if(Auth::user()->isSupervisor() || Auth::user()->isAdmin())

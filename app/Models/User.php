@@ -37,6 +37,8 @@ class User extends Authenticatable
         'password' => 'hashed',
         'joining_date' => 'date',
         'role_id' => 'integer',
+        'reporting_to' => 'integer',
+        'secondary_supervisor_id' => 'integer',
         'leave_balance' => 'decimal:2',
     ];
 

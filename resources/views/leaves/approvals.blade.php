@@ -252,15 +252,15 @@
                                     <td class="px-6 py-5 text-center">
                                         <div class="flex justify-center">
                                             @if($leave->status === 'approved' || $leave->status === 'approved_by_superadmin')
-                                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 border border-green-300">Approved</span>
+                                                <span class="px-3 py-1 rounded-md text-xs font-semibold bg-green-100 text-green-700 border border-green-300">Approved</span>
                                             @elseif($leave->status === 'rejected')
-                                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 border border-red-300">Rejected</span>
+                                                <span class="px-3 py-1 rounded-md text-xs font-semibold bg-red-100 text-red-700 border border-red-300">Rejected</span>
                                             @elseif($leave->status === 'cancelled')
-                                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300">Cancelled</span>
+                                                <span class="px-3 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-300">Cancelled</span>
                                             @elseif($leave->status === 'approved_by_supervisor')
-                                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700 border border-yellow-300">Pending Review</span>
+                                                <span class="px-3 py-1 rounded-md text-xs font-semibold bg-yellow-100 text-yellow-700 border border-yellow-300">Pending Review</span>
                                             @else
-                                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700 border border-orange-300">Pending</span>
+                                                <span class="px-3 py-1 rounded-md text-xs font-semibold bg-orange-100 text-orange-700 border border-orange-300">Pending</span>
                                             @endif
                                         </div>
                                     </td>

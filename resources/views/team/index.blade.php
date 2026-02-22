@@ -52,18 +52,18 @@
                                         <!-- Member Details -->
                                         <div class="flex-1 min-w-0">
                                             <div class="flex justify-between items-start mb-1">
-                                                <div>
+                                                <div class="min-w-0">
                                                     <h3 class="text-lg font-bold text-slate-900 leading-tight truncate pr-2" title="{{ $member->full_name }}">
                                                         {{ $member->full_name }}
                                                     </h3>
                                                     <p class="text-sm text-indigo-600 font-medium">{{ $member->role->name ?? 'Employee' }}</p>
-                                                    @if($member->reporting_to === auth()->id())
+                                                    @if($member->reporting_to == auth()->id())
                                                         <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">Primary</span>
                                                     @else
                                                         <span class="inline-block mt-1 text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-600">Secondary</span>
                                                     @endif
                                                 </div>
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded textxs font-bold capitalize shrink-0
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold capitalize shrink-0
                                                     {{ $member->status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
                                                     {{ $member->status }}
                                                 </span>
