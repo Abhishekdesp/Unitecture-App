@@ -11,8 +11,17 @@ use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('leaves:accrue')->monthly();
 
-// 7 AM: Update yesterday's attendance (Finalize for employees)
-Schedule::command('attendance:process yesterday')->dailyAt('07:00');
+// 7 AM: Update the last 3 days of attendance (Finalize for employees and handle weekend downtimes)
+Schedule::call(function () {
+    $dates = [
+        now()->subDays(3)->toDateString(),
+        now()->subDays(2)->toDateString(),
+        now()->subDays(1)->toDateString(),
+    ];
+    foreach ($dates as $date) {
+        \Illuminate\Support\Facades\Artisan::call('attendance:process', ['date' => $date]);
+    }
+})->dailyAt('07:00');
 
 // 10 AM: Update today's attendance (For supervisors to check status)
 Schedule::command('attendance:process today')->dailyAt('10:00');
