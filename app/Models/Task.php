@@ -65,8 +65,12 @@ class Task extends Model
         if ($this->end_date) {
             $due = $this->end_date instanceof Carbon ? $this->end_date : Carbon::parse($this->end_date);
             if ($due->isPast()) {
-                $this->stage = 'overdue';
-                return;
+                // "Revision" status should not go to overdue even if the due time is up.
+                // For "Correction", it should still go to overdue.
+                if ($this->status !== 'revision') {
+                    $this->stage = 'overdue';
+                    return;
+                }
             }
         }
 
@@ -92,7 +96,7 @@ class Task extends Model
         return (int) DB::table('tasks')
             ->whereNotNull('end_date')
             ->where('end_date', '<', $now->toDateTimeString())
-            ->where('status', '!=', 'closed')
+            ->whereNotIn('status', ['closed', 'completed', 'revision'])
             ->where(function ($q) {
                 $q->whereNull('stage')->orWhere('stage', '!=', 'overdue');
             })
