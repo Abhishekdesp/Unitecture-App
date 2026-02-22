@@ -695,6 +695,7 @@ class TaskController extends Controller
                 'stage' => $task->stage,
             ], 403);
         }
+        $user = Auth::user();
         $allowedStatuses = self::getStatuses();
         if ($user->isEmployee()) {
             $allowedStatuses = ['completed', 'wip', 'not_started'];
