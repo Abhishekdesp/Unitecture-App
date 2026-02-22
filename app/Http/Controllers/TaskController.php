@@ -687,10 +687,6 @@ class TaskController extends Controller
      */
     public function updateStatus(Request $request, Task $task)
     {
-        // Supervisors/Admins can use the full status enum.
-        // Employees are restricted to: under_review, completed, wip, revision.
-        $user = Auth::user();
-
         // Once a task is closed, its status cannot be changed anymore.
         if ($task->status === 'closed' && $request->input('status') !== 'closed') {
             return response()->json([
@@ -701,7 +697,7 @@ class TaskController extends Controller
         }
         $allowedStatuses = self::getStatuses();
         if ($user->isEmployee()) {
-            $allowedStatuses = ['under_review', 'completed', 'wip', 'revision'];
+            $allowedStatuses = ['completed', 'wip', 'not_started'];
         }
 
         $validated = $request->validate([
