@@ -120,12 +120,6 @@ Route::middleware(['auth'])->group(function () {
     // Employee Routes
     Route::get('/employee/attendance', [AttendanceController::class, 'myAttendance'])->name('employee.attendance');
 
-    // Settings
-    Route::get('/settings', function () {
-        return view('settings.index');
-    })->name('settings.index');
-
-
     Route::resource('holidays', App\Http\Controllers\HolidayController::class)->only(['index', 'store', 'destroy']);
 
     // Project Management
