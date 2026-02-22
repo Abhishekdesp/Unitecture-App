@@ -212,7 +212,7 @@ class ManualAttendanceController extends Controller
         $user = Auth::user();
 
         // Check authorization (User can cancel their own, or Admin)
-        if ($manualRequest->user_id !== $user->id && $user->role_id !== 2 && $user->role_id !== 3) {
+        if ($manualRequest->user_id != $user->id && $user->role_id != 2 && $user->role_id != 3) {
             return redirect()->back()->with('error', 'You are not authorized to cancel this request.');
         }
 
