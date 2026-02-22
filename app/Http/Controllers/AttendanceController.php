@@ -39,6 +39,9 @@ class AttendanceController extends Controller
         }
         // Admin sees all (no extra where)
 
+        // Exclude cancelled requests globally from approvals
+        $baseQuery->where('status', '!=', 'cancelled');
+
         // Summary Stats (Scoped)
         $summary = [
             'all' => (clone $baseQuery)->count(),

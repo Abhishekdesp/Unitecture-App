@@ -220,6 +220,26 @@ class ManualAttendanceController extends Controller
             return redirect()->back()->with('info', 'Request is already cancelled.');
         }
 
+        // Time Restriction: Users can only cancel before the requested start time.
+        // Admins and SuperAdmins (Roles 2 & 3) bypass this restriction.
+        if ($user->role_id !== 2 && $user->role_id !== 3) {
+            $now = Carbon::now();
+
+            // If the request has a start time, they must cancel before it
+            if ($manualRequest->start_time) {
+                $startDateTime = Carbon::parse($manualRequest->date . ' ' . $manualRequest->start_time);
+                if ($now->greaterThanOrEqualTo($startDateTime)) {
+                    return redirect()->back()->with('error', 'You cannot cancel manual attendance once the requested start time has passed.');
+                }
+            } else {
+                // If it's a full day without exact start time, cancel before the day starts (midnight of that day)
+                $dateStart = Carbon::parse($manualRequest->date)->startOfDay();
+                if ($now->greaterThanOrEqualTo($dateStart)) {
+                    return redirect()->back()->with('error', 'You cannot cancel past manual attendance requests.');
+                }
+            }
+        }
+
         // Revert Attendance if needed
         $this->revertAttendanceEffect($manualRequest);
 
@@ -300,13 +320,12 @@ class ManualAttendanceController extends Controller
                     $attendance->duration = "{$h} Hrs {$m} Mins";
                     $attendance->status = 'present';
                     $attendance->type = 'biometric'; // Revert type
+                    $attendance->save();
                 } else {
-                    // No biometric data, reset to absent/empty
-                    $attendance->duration = null;
-                    $attendance->status = 'absent';
-                    $attendance->type = 'biometric';
+                    // No biometric data, completely delete the record
+                    // This allows the system to fallback to default statuses like Processing or Holiday
+                    $attendance->delete();
                 }
-                $attendance->save();
             }
         }
     }
