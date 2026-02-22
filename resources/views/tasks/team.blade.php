@@ -78,7 +78,7 @@
                         </span>
                         <div class="relative" x-data="{ open: false }">
                             <button type="button" @click="open = !open"
-                                class="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold bg-white text-slate-700 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                class="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold bg-white text-slate-700 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm transition-all hover:bg-slate-50">
                                 <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
@@ -96,20 +96,72 @@
                             </button>
                             <div x-show="open" @click.outside="open = false" x-transition
                                 class="absolute left-0 mt-2 w-72 max-h-80 overflow-y-auto bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-2">
-                                <div class="px-3 py-2 border-b border-slate-100">
+                                <div
+                                    class="px-3 py-2 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Select
+                                        Employees</span>
                                     <button type="button" @click="filterEmployeeIds = []; open = false"
-                                        class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Clear
-                                        filter</button>
+                                        class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Clear</button>
                                 </div>
                                 <template x-for="emp in employees" :key="emp.id">
-                                    <label class="flex items-center gap-2 px-3 py-2 hover:bg-slate-50 cursor-pointer">
-                                        <input type="checkbox" :checked="filterEmployeeIds.includes(emp.id)"
-                                            @change="toggleEmployeeFilter(emp.id)"
-                                            class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                    <label
+                                        class="flex items-center gap-3 px-3 py-2.5 hover:bg-indigo-50/50 cursor-pointer transition-colors group">
+                                        <div class="relative flex items-center h-5">
+                                            <input type="checkbox" :checked="filterEmployeeIds.includes(emp.id)"
+                                                @change="toggleEmployeeFilter(emp.id)"
+                                                class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/30 transition-all cursor-pointer">
+                                        </div>
                                         <img :src="emp.profile_image_url || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(emp.full_name || emp.name || '') + '&background=6366f1&color=fff&size=64')"
-                                            class="w-6 h-6 rounded-full object-cover" :alt="emp.full_name">
-                                        <span class="text-sm font-medium text-slate-700 truncate"
+                                            class="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200"
+                                            :alt="emp.full_name">
+                                        <span
+                                            class="text-sm font-medium text-slate-700 truncate group-hover:text-indigo-900"
                                             x-text="emp.full_name || emp.name || 'Unknown'"></span>
+                                    </label>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Status Filter -->
+                        <div class="relative" x-data="{ open: false }">
+                            <button type="button" @click="open = !open"
+                                class="inline-flex items-center gap-2 px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold bg-white text-slate-700 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm transition-all hover:bg-slate-50">
+                                <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
+                                    </path>
+                                </svg>
+                                <span>Filter by status</span>
+                                <span x-show="filterStatuses.length > 0"
+                                    class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-0.5 rounded-full"
+                                    x-text="filterStatuses.length"></span>
+                                <svg class="w-4 h-4 transition-transform" :class="open && 'rotate-180'" fill="none"
+                                    stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                            <div x-show="open" @click.outside="open = false" x-transition
+                                class="absolute left-0 mt-2 w-64 max-h-80 overflow-y-auto bg-white border border-slate-200 rounded-lg shadow-lg z-20 py-2">
+                                <div
+                                    class="px-3 py-2 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Select
+                                        Status</span>
+                                    <button type="button" @click="filterStatuses = []; open = false"
+                                        class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Clear</button>
+                                </div>
+                                <template x-for="status in statusOptions" :key="status">
+                                    <label
+                                        class="flex items-center gap-3 px-3 py-2.5 hover:bg-indigo-50/50 cursor-pointer transition-colors group">
+                                        <div class="relative flex items-center h-5">
+                                            <input type="checkbox" :checked="filterStatuses.includes(status)"
+                                                @change="toggleStatusFilter(status)"
+                                                class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/30 transition-all cursor-pointer">
+                                        </div>
+                                        <div class="w-2 h-2 rounded-full ring-2 ring-white shadow-sm"
+                                            :class="getStatusSelectColor(status).split(' ')[0]"></div>
+                                        <span class="text-sm font-medium text-slate-700 group-hover:text-indigo-900"
+                                            x-text="formatStatus(status)"></span>
                                     </label>
                                 </template>
                             </div>
@@ -171,11 +223,11 @@
                                     class="p-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white rounded-t-xl">
                                     <div class="flex items-center gap-2">
                                         <div class="w-3 h-3 rounded-full" :class="{
-                                                                            'bg-red-500': stage === 'overdue',
-                                                                            'bg-yellow-500': stage === 'pending',
-                                                                            'bg-blue-500': stage === 'in_progress',
-                                                                            'bg-green-500': stage === 'completed'
-                                                                        }"></div>
+                                                                                'bg-red-500': stage === 'overdue',
+                                                                                'bg-yellow-500': stage === 'pending',
+                                                                                'bg-blue-500': stage === 'in_progress',
+                                                                                'bg-green-500': stage === 'completed'
+                                                                            }"></div>
                                         <span class="text-sm font-bold text-slate-700 uppercase"
                                             x-text="formatStage(stage)"></span>
                                         <span class="bg-slate-200 text-slate-600 px-2 py-0.5 rounded text-xs font-bold"
@@ -199,19 +251,19 @@
                                                         x-text="task.project?.name || 'No Project'"></span>
                                                     <span class="text-[10px] font-bold px-2 py-0.5 rounded border shrink-0"
                                                         :class="{
-                                                                                      'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
-                                                                                      'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
-                                                                                      'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
-                                                                                      'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
-                                                                                  }"
+                                                                                          'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
+                                                                                          'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
+                                                                                          'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
+                                                                                          'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
+                                                                                      }"
                                                         x-text="task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Normal'"></span>
                                                 </div>
                                             </div>
 
                                             <!-- Description -->
                                             <p class="text-sm font-bold leading-tight mb-2 line-clamp-2" :class="task.status === 'closed'
-                                                                               ? 'text-slate-400 line-through'
-                                                                               : 'text-slate-800'"
+                                                                                   ? 'text-slate-400 line-through'
+                                                                                   : 'text-slate-800'"
                                                 x-text="(task.description || '').substring(0, 60) + ((task.description || '').length > 60 ? '...' : '')">
                                             </p>
 
@@ -281,8 +333,8 @@
                                                 x-text="task.project?.project_code || 'N/A'"></td>
                                             <td class="px-6 py-3">
                                                 <div class="font-medium line-clamp-2" :class="task.status === 'closed'
-                                                                                     ? 'text-slate-400 line-through'
-                                                                                     : 'text-slate-900'"
+                                                                                         ? 'text-slate-400 line-through'
+                                                                                         : 'text-slate-900'"
                                                     x-text="(task.description || '').substring(0, 80) + ((task.description || '').length > 80 ? '...' : '')">
                                                 </div>
                                             </td>
@@ -365,11 +417,11 @@
                                     <span
                                         class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider mb-2"
                                         :class="{
-                                                                      'bg-red-50 text-red-600': selectedTask.priority === 'high',
-                                                                      'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
-                                                                      'bg-green-50 text-green-600': selectedTask.priority === 'low',
-                                                                      'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
-                                                                  }" x-text="selectedTask.priority"></span>
+                                                                          'bg-red-50 text-red-600': selectedTask.priority === 'high',
+                                                                          'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
+                                                                          'bg-green-50 text-green-600': selectedTask.priority === 'low',
+                                                                          'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
+                                                                      }" x-text="selectedTask.priority"></span>
                                     <h2 class="text-xl font-bold text-slate-900"
                                         x-text="(selectedTask.description || '').substring(0, 120) + ((selectedTask.description || '').length > 120 ? '...' : '')">
                                     </h2>
@@ -659,6 +711,7 @@
                 stages: stages,
                 employees: initialEmployees || [],
                 filterEmployeeIds: [],
+                filterStatuses: [],
                 sidebarOpen: true,
                 view: 'vertical',
                 selectedTask: null,
@@ -893,6 +946,15 @@
                     }
                 },
 
+                toggleStatusFilter(status) {
+                    const idx = this.filterStatuses.indexOf(status);
+                    if (idx === -1) {
+                        this.filterStatuses = [...this.filterStatuses, status];
+                    } else {
+                        this.filterStatuses = this.filterStatuses.filter(s => s !== status);
+                    }
+                },
+
                 tasksByStage(stage) {
                     return this.filteredTasks().filter(t => t.stage === stage);
                 },
@@ -903,6 +965,9 @@
                         list = list.filter(t =>
                             t.assignees && t.assignees.some(a => this.filterEmployeeIds.includes(a.id))
                         );
+                    }
+                    if (this.filterStatuses && this.filterStatuses.length > 0) {
+                        list = list.filter(t => this.filterStatuses.includes(t.status));
                     }
                     return list;
                 },
