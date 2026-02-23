@@ -39,6 +39,9 @@ class AttendanceController extends Controller
         }
         // Admin sees all (no extra where)
 
+        // Exclude cancelled requests globally from approvals
+        $baseQuery->where('status', '!=', 'cancelled');
+
         // Summary Stats (Scoped)
         $summary = [
             'all' => (clone $baseQuery)->count(),
@@ -321,7 +324,7 @@ class AttendanceController extends Controller
     public function manualAccess()
     {
         $user = Auth::user();
-        $myRequests = $user->manualRequests()->orderBy('created_at', 'desc')->paginate(10);
+        $myRequests = $user->manualRequests()->where('status', '!=', 'cancelled')->orderBy('created_at', 'desc')->paginate(10);
 
         $role = match ((int) $user->role_id) {
             2, 3 => 'admin',
