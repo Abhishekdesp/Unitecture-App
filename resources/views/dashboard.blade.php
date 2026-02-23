@@ -56,8 +56,8 @@
                                 <h3 class="font-bold text-slate-900 text-lg mb-3">Leaves</h3>
                                 <p class="text-sm text-slate-500 mb-8 max-w-[220px] leading-relaxed font-medium">Manage your
                                     employee leaves and holidays.</p>
-                                <a href="{{ route('leaves.index') }}"
-                                    class="w-full py-3 px-4 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm shadow-blue-200 text-center">
+                                <a href="{{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? route('leaves.approvals') : route('leaves.index') }}"
+                                    class="w-full py-3 px-4 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm shadow-blue-200 text-center block">
                                     Open
                                 </a>
                             </div>
@@ -107,10 +107,10 @@
                                     <h3 class="font-bold text-slate-900 text-lg mb-3">Team Management</h3>
                                     <p class="text-sm text-slate-500 mb-8 max-w-[220px] leading-relaxed font-medium">Manage your
                                         team members and groups.</p>
-                                    <button
-                                        class="w-full py-3 px-4 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm shadow-blue-200">
+                                    <a href="{{ Auth::user()->isAdmin() ? route('users.manage') : route('team.index') }}"
+                                        class="w-full py-3 px-4 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm shadow-blue-200 text-center block">
                                         Open
-                                    </button>
+                                    </a>
                                 </div>
 
                                 <!-- Card 5: Settings -->
@@ -130,17 +130,10 @@
                                     <h3 class="font-bold text-slate-900 text-lg mb-3">Settings</h3>
                                     <p class="text-sm text-slate-500 mb-8 max-w-[220px] leading-relaxed font-medium">Configure
                                         system and roles.</p>
-                                    @if(Auth::user()->isAdmin())
-                                        <a href="{{ route('users.create') }}"
-                                            class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm shadow-indigo-200 text-center block">
-                                            Add New User
-                                        </a>
-                                    @else
-                                        <a href="{{ route('settings.index') }}"
-                                            class="w-full py-3 px-4 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm shadow-blue-200 block">
-                                            Open
-                                        </a>
-                                    @endif
+                                    <a href="{{ route('settings.index') }}"
+                                        class="w-full py-3 px-4 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm shadow-blue-200 text-center block">
+                                        Open
+                                    </a>
                                 </div>
                             @endif
                         </div>
