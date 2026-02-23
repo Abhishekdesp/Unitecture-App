@@ -2,10 +2,52 @@
 
 @section('content')
     <div class="flex h-screen bg-[#F8F9FB] overflow-hidden"
-        x-data="assignedTasks({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ auth()->user()->isAdmin() || auth()->user()->isSupervisor() ? 'true' : 'false' }}, {{ auth()->id() }})">
+        x-data="Object.assign(
+            { sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false },
+            assignedTasks({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ auth()->user()->isAdmin() || auth()->user()->isSupervisor() ? 'true' : 'false' }}, {{ auth()->id() }})
+        )">
         <x-sidebar :role="auth()->user()->isAdmin() ? 'admin' : (auth()->user()->isSupervisor() ? 'supervisor' : 'employee')" />
 
         <div class="flex-1 flex flex-col h-full overflow-hidden min-w-0">
+            <!-- Mobile Header -->
+            <div class="md:hidden bg-white border-b border-gray-200 sticky top-0 z-30">
+                <!-- Top Row -->
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <button @click="mobileMenuOpen = true" class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <h1 class="text-base font-bold text-slate-800">My Tasks</h1>
+                    <button @click="window.location.reload()" class="p-2 rounded-lg hover:bg-gray-100 text-gray-700">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Bottom Row: View Controls -->
+                <div class="px-4 py-2 flex items-center gap-2">
+                    <!-- View Toggle -->
+                    <div class="flex bg-slate-50 border border-slate-200 p-0.5 rounded-lg gap-0.5">
+                        <button @click="view = 'vertical'"
+                            class="p-2 rounded-md transition-all"
+                            :class="view === 'vertical' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M5 3a2 2 0 012-2h6a2 2 0 012 2v6a2 2 0 01-2 2H7a2 2 0 01-2-2V3zM5 13a2 2 0 012-2h6a2 2 0 012 2v2a2 2 0 01-2 2H7a2 2 0 01-2-2v-2z"></path>
+                            </svg>
+                        </button>
+                        <button @click="view = 'horizontal'"
+                            class="p-2 rounded-md transition-all"
+                            :class="view === 'horizontal' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Toast Notification - PROFESSIONAL LARGE MODAL -->
             <div x-show="toast.show" x-transition
                 class="fixed inset-0 flex items-center justify-center p-4 z-50 bg-black/40 backdrop-blur-sm"
@@ -44,8 +86,8 @@
                 </div>
             </div>
 
-            <!-- Header -->
-            <header class="bg-white border-b border-slate-200 py-5 px-6 shrink-0 z-10">
+            <!-- Desktop Header -->
+            <header class="hidden md:block bg-white border-b border-slate-200 py-4 sm:py-5 px-4 sm:px-6 shrink-0 z-10">
                 <div class="flex flex-col gap-4">
                     <div class="flex items-center justify-between">
                         <div>

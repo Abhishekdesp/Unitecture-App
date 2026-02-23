@@ -9,3 +9,109 @@
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* Comprehensive Responsive Utilities */
+@layer utilities {
+    /* Mobile-first responsive containers */
+    .container-responsive {
+        @apply w-full mx-auto px-4 sm:px-6 lg:px-8;
+    }
+    
+    /* Responsive text sizes */
+    .text-responsive-xl {
+        @apply text-lg sm:text-xl lg:text-2xl;
+    }
+    
+    .text-responsive-lg {
+        @apply text-base sm:text-lg lg:text-xl;
+    }
+    
+    .text-responsive-base {
+        @apply text-sm sm:text-base;
+    }
+    
+    /* Responsive spacing */
+    .spacing-responsive {
+        @apply space-y-4 sm:space-y-6 lg:space-y-8;
+    }
+    
+    /* Responsive grid */
+    .grid-responsive {
+        @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8;
+    }
+    
+    /* Touch-friendly buttons for mobile */
+    .btn-touch {
+        @apply min-h-[44px] min-w-[44px] touch-manipulation;
+    }
+    
+    /* Responsive table wrapper */
+    .table-responsive {
+        @apply overflow-x-auto -mx-4 sm:mx-0;
+    }
+    
+    .table-responsive table {
+        @apply min-w-full;
+    }
+    
+    /* Mobile card stack */
+    .card-stack-mobile {
+        @apply flex flex-col space-y-3 sm:space-y-0 sm:flex-row sm:space-x-4;
+    }
+    
+    /* Hide on mobile, show on desktop */
+    .hide-mobile {
+        @apply hidden md:block;
+    }
+    
+    /* Show on mobile, hide on desktop */
+    .show-mobile {
+        @apply block md:hidden;
+    }
+}
+
+/* Responsive Base Styles */
+@layer base {
+    html {
+        @apply antialiased;
+        -webkit-tap-highlight-color: transparent;
+    }
+    
+    body {
+        @apply text-sm sm:text-base;
+    }
+    
+    /* Ensure touch scrolling on mobile */
+    * {
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* Better mobile input focus */
+    input, textarea, select {
+        @apply text-base; /* Prevents zoom on iOS */
+    }
+}
+
+/* Responsive Component Styles */
+@layer components {
+    /* Mobile-friendly modal */
+    .modal-responsive {
+        @apply fixed inset-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2;
+        @apply w-full h-full sm:w-auto sm:h-auto sm:max-w-lg sm:max-h-[90vh];
+        @apply rounded-none sm:rounded-2xl;
+    }
+    
+    /* Responsive card */
+    .card-responsive {
+        @apply bg-white rounded-lg sm:rounded-xl lg:rounded-2xl;
+        @apply p-4 sm:p-6 lg:p-8;
+        @apply shadow-sm sm:shadow-md;
+    }
+    
+    /* Mobile-friendly navigation */
+    .nav-mobile {
+        @apply fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200;
+        @apply flex justify-around items-center h-16 px-2;
+        @apply md:hidden z-40;
+    }
+}

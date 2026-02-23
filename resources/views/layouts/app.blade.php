@@ -87,10 +87,65 @@
     <!-- Scripts -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
+    <!-- Responsive Meta and Styles -->
+    <style>
+        /* Mobile Responsive Utilities */
+        @media (max-width: 768px) {
+            .mobile-menu-overlay {
+                position: fixed;
+                inset: 0;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 40;
+                transition: opacity 0.3s ease;
+            }
+            
+            .mobile-sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: 280px;
+                z-index: 50;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .mobile-sidebar.open {
+                transform: translateX(0);
+            }
+            
+            /* Hide desktop sidebar on mobile */
+            .desktop-sidebar {
+                display: none;
+            }
+            
+            /* Responsive table styles */
+            .responsive-table-wrapper {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .responsive-table {
+                min-width: 600px;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .mobile-menu-btn {
+                display: none;
+            }
+            
+            .mobile-sidebar {
+                position: relative;
+                transform: none;
+            }
+        }
+    </style>
 </head>
 
 <body class="font-sans antialiased text-slate-800 bg-[#F8F9FB]">
-    <div id="app" class="relative" x-data="{ sidebarOpen: true }">
+    <div id="app" class="relative" x-data="{ sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false }">
         @yield('content')
 
         <!-- Flash Messages / Alerts - LARGE BANNER STYLE -->

@@ -1,33 +1,50 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="flex h-screen bg-slate-50 overflow-hidden" x-data="{ sidebarOpen: true, filterStatus: 'all' }">
+    <div class="flex h-screen bg-slate-50 overflow-hidden" x-data="{ sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false, filterStatus: 'all' }">
         <x-sidebar :role="Auth::user()->isSuperAdmin() ? 'superadmin' : (Auth::user()->isAdmin() ? 'admin' : (Auth::user()->isSupervisor() ? 'supervisor' : 'employee'))" />
 
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-            <main class="flex-1 overflow-y-auto p-4 lg:p-8">
-                <div class="space-y-6">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-4">
+            <!-- Mobile Header with Menu Button -->
+            <div class="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+                <button @click="mobileMenuOpen = true" class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                <h1 class="text-base font-bold text-slate-800">My Leaves</h1>
+                <button onclick="document.getElementById('apply-leave-modal').classList.remove('hidden')"
+                    class="p-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+                <div class="space-y-4 sm:space-y-6">
+                    <!-- Desktop Header -->
+                    <div class="hidden md:flex items-center justify-between">
+                        <div class="flex items-center gap-3 sm:gap-4">
                             <button onclick="history.back()"
                                 class="text-slate-400 hover:text-slate-600 transition-colors p-1 rounded-full hover:bg-slate-100">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                                 </svg>
                             </button>
                             <div>
-                                <h1 class="text-3xl font-bold text-slate-800">My Leaves</h1>
-                                <p class="text-slate-500 text-sm mt-1">Apply for time off and track your leave requests.</p>
+                                <h1 class="text-2xl sm:text-3xl font-bold text-slate-800">My Leaves</h1>
+                                <p class="text-slate-500 text-xs sm:text-sm mt-1">Apply for time off and track your leave requests.</p>
                             </div>
                         </div>
                         <button onclick="document.getElementById('apply-leave-modal').classList.remove('hidden')"
-                            class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg flex items-center gap-2 transition-colors shadow-md">
+                            class="px-4 sm:px-6 py-2 sm:py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg flex items-center gap-2 transition-colors shadow-md btn-touch">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4">
                                 </path>
                             </svg>
-                            Apply Leave
+                            <span class="hidden sm:inline">Apply Leave</span>
                         </button>
                     </div>
 
@@ -160,15 +177,15 @@
 
                     <!-- Leaves List -->
                     <div class="bg-white rounded-lg shadow-md overflow-hidden border border-slate-200">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-sm text-left">
+                        <div class="overflow-x-auto -mx-4 sm:mx-0">
+                            <table class="w-full text-sm text-left min-w-[640px]">
                                 <thead class="bg-slate-50 border-b border-slate-200">
                                     <tr>
-                                        <th class="px-6 py-4 font-semibold text-slate-700">Leave Type / Reason</th>
-                                        <th class="px-6 py-4 font-semibold text-slate-700">Dates & Duration</th>
-                                        <th class="px-6 py-4 font-semibold text-slate-700 text-center">Approval Progress
+                                        <th class="px-3 sm:px-6 py-3 sm:py-4 font-semibold text-slate-700 text-xs sm:text-sm">Leave Type / Reason</th>
+                                        <th class="px-3 sm:px-6 py-3 sm:py-4 font-semibold text-slate-700 text-xs sm:text-sm">Dates & Duration</th>
+                                        <th class="px-3 sm:px-6 py-3 sm:py-4 font-semibold text-slate-700 text-center text-xs sm:text-sm">Approval Progress
                                         </th>
-                                        <th class="px-6 py-4 font-semibold text-slate-700 text-center">Status</th>
+                                        <th class="px-3 sm:px-6 py-3 sm:py-4 font-semibold text-slate-700 text-center text-xs sm:text-sm">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
@@ -176,21 +193,21 @@
                                         <tr class="hover:bg-slate-50/50 transition-colors"
                                             x-show="filterStatus === 'all' || (filterStatus === 'rejected' && '{{ $leave->status }}' === 'rejected') || (filterStatus === 'approved' && ['approved', 'approved_by_superadmin'].includes('{{ $leave->status }}'))">
                                             {{-- Leave Type / Reason --}}
-                                            <td class="px-6 py-5">
-                                                <p class="font-semibold text-slate-900" title="{{ $leave->reason }}">
+                                            <td class="px-3 sm:px-6 py-4 sm:py-5">
+                                                <p class="font-semibold text-slate-900 text-xs sm:text-sm" title="{{ $leave->reason }}">
                                                     {{ Str::limit($leave->reason, 35, '...') }}</p>
                                                 <p class="text-xs text-slate-400 capitalize">{{ $leave->leave_type }} Leave</p>
                                             </td>
 
                                             {{-- Dates & Duration --}}
-                                            <td class="px-6 py-5">
-                                                <p class="text-slate-900 font-medium">{{ $leave->start_date->format('d M') }} -
+                                            <td class="px-3 sm:px-6 py-4 sm:py-5">
+                                                <p class="text-slate-900 font-medium text-xs sm:text-sm">{{ $leave->start_date->format('d M') }} -
                                                     {{ $leave->end_date->format('d M') }}</p>
                                                 <p class="text-xs text-slate-500">{{ $leave->days }} Days</p>
                                             </td>
 
                                             {{-- Approval Progress --}}
-                                            <td class="px-6 py-5 text-center">
+                                            <td class="px-3 sm:px-6 py-4 sm:py-5 text-center">
                                                 <div class="flex items-center justify-center">
                                                     <div class="inline-flex items-center justify-center gap-2">
                                                         @php

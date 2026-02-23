@@ -1,14 +1,25 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="flex h-screen bg-slate-50 overflow-hidden" >
+<div class="flex h-screen bg-slate-50 overflow-hidden" x-data="{ sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false }">
     <x-sidebar :role="Auth::user()->isSuperAdmin() ? 'superadmin' : (Auth::user()->isAdmin() ? 'admin' : (Auth::user()->isSupervisor() ? 'supervisor' : 'employee'))" />
 
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <main class="flex-1 overflow-y-auto p-4 lg:p-8">
-            <div class="space-y-6">
-                {{-- Header --}}
-                <div class="flex items-center justify-between">
+        {{-- Mobile Header --}}
+        <div class="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+            <button @click="mobileMenuOpen = true" class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            <h1 class="text-base font-bold text-slate-800">Leave Approvals</h1>
+            <div class="w-10"></div>
+        </div>
+
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+            <div class="space-y-4 sm:space-y-6">
+                {{-- Desktop Header --}}
+                <div class="hidden md:flex items-center justify-between">
                     <div class="flex items-center gap-4">
                         <button onclick="history.back()"
                             class="text-slate-400 hover:text-slate-600 transition-colors p-1 rounded-full hover:bg-slate-100">
