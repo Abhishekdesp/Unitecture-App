@@ -58,17 +58,70 @@
                                 <div>
                                     <label for="project_id"
                                         class="block text-sm font-semibold text-slate-700 mb-2">Project</label>
-                                    <div class="relative">
-                                        <select name="project_id" id="project_id" x-model="selectedProjectId"
-                                            class="block w-full rounded-xl border-slate-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 focus:ring-opacity-50 sm:text-sm px-4 py-3 text-slate-800 bg-slate-50 transition-all duration-200"
-                                            required>
-                                            <option value="">Select a Project</option>
-                                            @foreach($projects as $project)
-                                                <option value="{{ $project->id }}">
-                                                    {{ $project->name }} ({{ $project->project_code }})
-                                                </option>
-                                            @endforeach
-                                        </select>
+                                    <div class="relative" @click.away="showProjectDropdown = false">
+                                        <!-- Hidden Input for Form Submission -->
+                                        <input type="hidden" name="project_id" :value="selectedProjectId" required>
+
+                                        <!-- Custom Select Trigger -->
+                                        <div @click="showProjectDropdown = !showProjectDropdown"
+                                            class="block w-full rounded-xl border border-slate-200 shadow-sm sm:text-sm px-4 py-3 text-slate-800 bg-slate-50 transition-all duration-200 cursor-pointer flex justify-between items-center"
+                                            :class="showProjectDropdown ? 'ring-2 ring-indigo-500 border-indigo-500 bg-white' : 'hover:border-slate-300'">
+                                            <span x-text="selectedProject ? (selectedProject.name + ' (' + selectedProject.project_code + ')') : 'Select a Project'"
+                                                :class="!selectedProjectId && 'text-slate-400'"></span>
+                                            <svg class="w-5 h-5 text-slate-400 transition-transform duration-200"
+                                                :class="showProjectDropdown && 'rotate-180'" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M19 9l-7 7-7-7"></path>
+                                            </svg>
+                                        </div>
+
+                                        <!-- Searchable Dropdown Menu -->
+                                        <div x-show="showProjectDropdown" x-cloak
+                                            x-transition:enter="transition ease-out duration-100"
+                                            x-transition:enter-start="opacity-0 transform translate-y-[-10px]"
+                                            x-transition:enter-end="opacity-100 transform translate-y-0"
+                                            class="absolute z-[100] mt-2 w-full bg-white rounded-xl shadow-xl border border-slate-100 overflow-hidden">
+                                            <!-- Search Input -->
+                                            <div class="p-3 border-b border-slate-50 bg-slate-50/50">
+                                                <div class="relative">
+                                                    <input type="text" x-model="projectSearch" @click.stop
+                                                        placeholder="Type to search projects..."
+                                                        class="w-full pl-9 pr-4 py-2.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white placeholder:text-slate-400">
+                                                    <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                                                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                                    </svg>
+                                                </div>
+                                            </div>
+
+                                            <!-- Projects List -->
+                                            <div class="max-h-60 overflow-y-auto py-1">
+                                                <template x-for="project in filteredProjects" :key="project.id">
+                                                    <div @click="selectProject(project)"
+                                                        class="px-4 py-3 hover:bg-indigo-50 cursor-pointer transition-colors group"
+                                                        :class="selectedProjectId == project.id && 'bg-indigo-50/50'">
+                                                        <div class="flex flex-col">
+                                                            <span class="text-sm font-bold text-slate-700 group-hover:text-indigo-700"
+                                                                x-text="project.name"></span>
+                                                            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider"
+                                                                x-text="project.project_code"></span>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                                <div x-show="filteredProjects.length === 0"
+                                                    class="px-4 py-8 text-center">
+                                                    <svg class="w-10 h-10 text-slate-200 mx-auto mb-2" fill="none"
+                                                        stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                                                        </path>
+                                                    </svg>
+                                                    <p class="text-slate-400 text-sm font-medium">No projects found</p>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                     @error('project_id') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                                 </div>
