@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="flex h-screen bg-gray-50 overflow-hidden" >
+    <div class="flex h-screen bg-gray-50 overflow-hidden">
         <x-sidebar :role="Auth::user()->isAdmin() ? 'admin' : (Auth::user()->isSupervisor() ? 'supervisor' : 'employee')" />
 
         <div class="flex-1 flex flex-col overflow-hidden transition-all duration-300 min-w-0">
@@ -426,6 +426,8 @@
             Alpine.data('taskForm', (projects, todayDate, initialTask, initialComments) => ({
                 projects: projects,
                 selectedProjectId: '{{ old('project_id') }}' || (initialTask ? initialTask.project_id : ''),
+                projectSearch: '',
+                showProjectDropdown: false,
                 priority: '{{ old('priority') }}' || (initialTask ? initialTask.priority : 'medium'),
                 startDate: '{{ old('start_date') }}' || (initialTask && initialTask.start_date ? initialTask.start_date.split(' ')[0] : ''),
                 endDate: '{{ old('end_date_input') }}' || (initialTask && initialTask.end_date ? initialTask.end_date.split('T')[0] : ''),
@@ -439,6 +441,21 @@
                 showEmployeeModal: false,
                 showTagModal: false,
                 comments: '{{ old('comments') }}' || initialComments || '',
+
+                get filteredProjects() {
+                    if (!this.projectSearch) return this.projects;
+                    const q = this.projectSearch.toLowerCase();
+                    return this.projects.filter(p =>
+                        p.name.toLowerCase().includes(q) ||
+                        p.project_code.toLowerCase().includes(q)
+                    );
+                },
+
+                selectProject(project) {
+                    this.selectedProjectId = project.id;
+                    this.projectSearch = '';
+                    this.showProjectDropdown = false;
+                },
 
                 get selectedProject() {
                     return this.projects.find(p => p.id == this.selectedProjectId);
