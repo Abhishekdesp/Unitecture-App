@@ -522,6 +522,49 @@ class TaskController extends Controller
         // Attach Assignees
         if ($request->has('assignees') && !empty($request->assignees)) {
             $task->assignees()->attach($request->assignees, ['type' => 'assignee']);
+
+            // Notify assignees about the new task via Telegram
+            try {
+                $telegram = new \App\Services\TelegramService('task');
+                $creator = Auth::user();
+                $project = $task->project()->first();
+
+                // Get all assignees who have configured Telegram
+                $assignees = User::whereIn('id', $request->assignees)
+                    ->whereNotNull('telegram_chat_id')
+                    ->get();
+
+                foreach ($assignees as $assignee) {
+                    $lines = [];
+                    $lines[] = '📋 <b>New task assigned to you</b>';
+                    $lines[] = '';
+                    $lines[] = '<b>Task:</b> ' . e(Str::limit($task->description, 80));
+
+                    if ($project) {
+                        $lines[] = '<b>Project:</b> ' . e($project->name) . ' (' . e($project->project_code) . ')';
+                    }
+
+                    if ($task->end_date) {
+                        $due = Carbon::parse($task->end_date)->format('d M Y H:i');
+                        $lines[] = '<b>Due:</b> ' . $due;
+                    }
+
+                    if ($task->priority) {
+                        $lines[] = '<b>Priority:</b> ' . ucfirst($task->priority);
+                    }
+
+                    if ($creator) {
+                        $lines[] = '<b>Assigned by:</b> ' . e($creator->full_name ?? $creator->name);
+                    }
+
+                    $lines[] = '';
+                    $lines[] = 'View tasks: <a href="' . self::TASKS_APP_LINK . '">' . self::TASKS_APP_LINK . '</a>';
+
+                    $telegram->sendMessage($assignee->telegram_chat_id, implode("\n", $lines));
+                }
+            } catch (\Throwable $e) {
+                Log::error('Failed to send Telegram task assignment notifications: ' . $e->getMessage());
+            }
         }
 
         // Notify supervisors/admins about the new task via task bot
