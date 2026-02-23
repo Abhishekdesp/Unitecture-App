@@ -32,7 +32,7 @@
                     </div>
 
                     {{-- Stats Cards --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
                         {{-- Available Balance Card --}}
                         <div style="background-color: #2563EB;" class="rounded-lg p-5 shadow-md">
                             <div class="flex items-center justify-between mb-3">
@@ -82,6 +82,26 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
                                         </path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </button>
+                        
+                        {{-- Pending Card --}}
+                        <button @click="filterStatus = 'pending'"
+                            class="relative bg-white rounded-lg shadow border border-slate-100 overflow-hidden cursor-pointer hover:border-orange-300 hover:shadow-md transition-all"
+                            :class="filterStatus === 'pending' && 'border-orange-500 shadow-md'">
+                            <div class="p-5 flex items-start justify-between gap-3">
+                                <div class="h-1 bg-orange-500 absolute top-0 left-0 right-0"></div>
+                                <div>
+                                    <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Pending</p>
+                                    <p class="text-3xl font-bold text-orange-500">
+                                        {{ $leaves->whereIn('status', ['pending', 'approved_by_supervisor'])->count() }}</p>
+                                </div>
+                                <div class="w-10 h-10 rounded-lg bg-orange-100 flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                     </svg>
                                 </div>
                             </div>
@@ -174,7 +194,7 @@
                                 <tbody class="divide-y divide-slate-100">
                                     @forelse($leaves as $leave)
                                         <tr class="hover:bg-slate-50/50 transition-colors"
-                                            x-show="filterStatus === 'all' || (filterStatus === 'rejected' && '{{ $leave->status }}' === 'rejected') || (filterStatus === 'approved' && ['approved', 'approved_by_superadmin'].includes('{{ $leave->status }}'))">
+                                            x-show="filterStatus === 'all' || (filterStatus === 'pending' && ['pending', 'approved_by_supervisor'].includes('{{ $leave->status }}')) || (filterStatus === 'rejected' && '{{ $leave->status }}' === 'rejected') || (filterStatus === 'approved' && ['approved', 'approved_by_superadmin'].includes('{{ $leave->status }}'))">
                                             {{-- Leave Type / Reason --}}
                                             <td class="px-6 py-5">
                                                 <p class="font-semibold text-slate-900" title="{{ $leave->reason }}">
