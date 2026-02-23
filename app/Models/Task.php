@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\TaskLog;
 
 class Task extends Model
 {
@@ -245,5 +246,88 @@ class Task extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(TaskComment::class)->latest();
+    }
+
+    /**
+     * Logs associated with this task.
+     */
+    public function logs(): HasMany
+    {
+        return $this->hasMany(TaskLog::class)->oldest();
+    }
+
+    /**
+     * Calculate employee completion time (First WIP/Started -> Completed).
+     * Returns duration in seconds.
+     */
+    public function getCompletionTimeInSeconds(): ?int
+    {
+        $started = $this->logs()->where('to_status', 'wip')->oldest()->first();
+        $completed = $this->logs()->where('to_status', 'completed')->latest()->first();
+
+        if ($started && $completed) {
+            return $started->created_at->diffInSeconds($completed->created_at);
+        }
+        return null;
+    }
+
+    /**
+     * Calculate supervisor response time (Completed -> Under Review/Closed/Revision).
+     * Returns pulse of how long it took supervisor to acknowledge the completion.
+     */
+    public function getSupervisorResponseTimeInSeconds(): ?int
+    {
+        $completed = $this->logs()->where('to_status', 'completed')->latest()->first();
+        if (!$completed)
+            return null;
+
+        $acknowledged = $this->logs()
+            ->where('created_at', '>', $completed->created_at)
+            ->whereIn('to_status', ['under_review', 'closed', 'revision', 'correction'])
+            ->oldest()
+            ->first();
+
+        if ($acknowledged) {
+            return $completed->created_at->diffInSeconds($acknowledged->created_at);
+        }
+        return null;
+    }
+
+    /**
+     * Calculate total review time (Total duration spent in 'under_review' status).
+     */
+    public function getTotalReviewTimeInSeconds(): int
+    {
+        $logs = $this->logs()->where(function ($q) {
+            $q->where('to_status', 'under_review')
+                ->orWhere('from_status', 'under_review');
+        })->get();
+
+        $totalSeconds = 0;
+        $entryTime = null;
+
+        foreach ($logs as $log) {
+            if ($log->to_status === 'under_review' && !$entryTime) {
+                $entryTime = $log->created_at;
+            } elseif ($log->from_status === 'under_review' && $entryTime) {
+                $totalSeconds += $entryTime->diffInSeconds($log->created_at);
+                $entryTime = null;
+            }
+        }
+
+        // If currently in review
+        if ($entryTime && $this->status === 'under_review') {
+            $totalSeconds += $entryTime->diffInSeconds(now());
+        }
+
+        return $totalSeconds;
+    }
+
+    /**
+     * Count total corrections/revisions triggered.
+     */
+    public function getCorrectionCount(): int
+    {
+        return $this->logs()->whereIn('to_status', ['correction', 'revision'])->count();
     }
 }

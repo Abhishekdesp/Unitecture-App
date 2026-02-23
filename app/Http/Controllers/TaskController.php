@@ -721,7 +721,7 @@ class TaskController extends Controller
         }
 
         return response()->json([
-            'task' => $task->load(['project', 'assignees', 'taggedUsers', 'creator'])
+            'task' => $task->load(['project', 'assignees', 'taggedUsers', 'creator', 'logs.user'])
         ]);
     }
 
