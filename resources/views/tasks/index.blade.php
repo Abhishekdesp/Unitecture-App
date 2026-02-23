@@ -2,7 +2,10 @@
 
 @section('content')
     <div class="flex h-screen bg-[#F8F9FB] overflow-hidden"
-        x-data="taskManager({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ json_encode($counts) }}, {{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? 'true' : 'false' }}, {{ json_encode($employees ?? []) }}, {{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? 'true' : 'false' }}, {{ Auth::id() }}, {{ json_encode($scope ?? 'assigned') }}, {{ isset($showTeamToggle) && $showTeamToggle ? 'true' : 'false' }}, {{ isset($showAllToggle) && $showAllToggle ? 'true' : 'false' }})"
+        x-data="Object.assign(
+            { sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false },
+            taskManager({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ json_encode($counts) }}, {{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? 'true' : 'false' }}, {{ json_encode($employees ?? []) }}, {{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? 'true' : 'false' }}, {{ Auth::id() }}, {{ json_encode($scope ?? 'assigned') }}, {{ isset($showTeamToggle) && $showTeamToggle ? 'true' : 'false' }}, {{ isset($showAllToggle) && $showAllToggle ? 'true' : 'false' }})
+        )"
         x-init="
                                                                                         @if(session('success'))
                                                                                             showToast('{{ addslashes(session('success')) }}', 'success');
@@ -20,8 +23,90 @@
 
         <!-- Main Content -->
         <div class="flex-1 flex flex-col h-full overflow-hidden min-w-0">
-            <!-- Header & Toolbar -->
-            <header class="bg-white border-b border-slate-100 py-6 px-4 sm:px-6 shrink-0 z-10">
+            <!-- Mobile Header -->
+            <div class="md:hidden bg-white border-b border-gray-200 sticky top-0 z-30">
+                <!-- Top Row: Menu, Title, Add -->
+                <div class="px-4 py-3 flex items-center justify-between">
+                    <button @click="mobileMenuOpen = true" class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    <h1 class="text-base font-bold text-slate-800">Tasks</h1>
+                    <a href="{{ route('tasks.create') }}" class="p-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"></path>
+                        </svg>
+                    </a>
+                </div>
+                
+                <!-- Bottom Row: View Controls -->
+                <div class="px-4 py-2 flex items-center gap-2 overflow-x-auto">
+                    <!-- View Toggle -->
+                    <div class="flex bg-slate-50 border border-slate-200 p-0.5 rounded-lg gap-0.5 flex-shrink-0">
+                        <button type="button" @click="view = 'overview'"
+                            class="p-2 rounded-md transition-all"
+                            :class="view === 'overview' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'"
+                            title="Overview">
+                            <img src="{{ asset('images/overview.svg') }}" class="w-5 h-5" alt="Overview" />
+                        </button>
+                        <button type="button" @click="view = 'vertical'"
+                            class="p-2 rounded-md transition-all"
+                            :class="view === 'vertical' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'"
+                            title="Kanban">
+                            <img src="{{ asset('images/kanban.svg') }}" class="w-5 h-5" alt="Kanban" />
+                        </button>
+                        <button type="button" @click="view = 'horizontal'"
+                            class="p-2 rounded-md transition-all"
+                            :class="view === 'horizontal' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'"
+                            title="List">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Task Scope Toggle -->
+                    <template x-if="showTeamToggle">
+                        <div class="flex bg-slate-50 border border-slate-200 p-0.5 rounded-lg gap-0.5 flex-shrink-0">
+                            <button type="button" @click="toggleScope('assigned')"
+                                class="p-2 rounded-md transition-all"
+                                :class="hasScope('assigned') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'"
+                                title="My Tasks">
+                                <img src="{{ asset('images/single.svg') }}" class="w-5 h-5" alt="My Tasks" />
+                            </button>
+                            <button type="button" @click="toggleScope('team')"
+                                class="p-2 rounded-md transition-all"
+                                :class="hasScope('team') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'"
+                                title="My Team">
+                                <img src="{{ asset('images/group.svg') }}" class="w-5 h-5" alt="Team" />
+                            </button>
+                            <template x-if="showAllToggle">
+                                <button type="button" @click="toggleScope('all')"
+                                    class="p-2 rounded-md transition-all"
+                                    :class="hasScope('all') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'"
+                                    title="All">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M12.316 3.051a1 1 0 01.633 1.265l-4 12a1 1 0 11-1.898-.632l4-12a1 1 0 011.265-.633zM5.707 6.293a1 1 0 010 1.414L3.414 10l2.293 2.293a1 1 0 11-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0zm8.586 0a1 1 0 011.414 0l3 3a1 1 0 010 1.414l-3 3a1 1 0 11-1.414-1.414L16.586 10l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                    </svg>
+                                </button>
+                            </template>
+                        </div>
+                    </template>
+
+                    <!-- Refresh Button -->
+                    <button type="button" @click="window.location.reload()"
+                        class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 flex-shrink-0"
+                        title="Refresh">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Desktop Header & Toolbar -->
+            <header class="hidden md:block bg-white border-b border-slate-100 py-4 sm:py-6 px-4 sm:px-6 shrink-0 z-10">
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div>

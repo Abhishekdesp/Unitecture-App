@@ -1,12 +1,23 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="flex h-screen bg-[#F8F9FB] overflow-hidden" >
+<div class="flex h-screen bg-[#F8F9FB] overflow-hidden" x-data="{ sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false }">
     <x-sidebar :role="'admin'" />
 
     <main class="flex-1 flex flex-col h-full overflow-hidden relative z-0">
-        {{-- Header --}}
-        <div class="px-8 py-6 bg-white shrink-0 border-b border-slate-100">
+        {{-- Mobile Header --}}
+        <div class="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+            <button @click="mobileMenuOpen = true" class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            <h1 class="text-base font-bold text-slate-800">Leave Report</h1>
+            <div class="w-10"></div>
+        </div>
+
+        {{-- Desktop Header --}}
+        <div class="hidden md:block px-8 py-6 bg-white shrink-0 border-b border-slate-100">
             <h1 class="text-2xl font-bold text-slate-800">Admin Leave Report</h1>
             <p class="text-slate-500 text-sm mt-1">View monthly leave details for each employee.</p>
         </div>

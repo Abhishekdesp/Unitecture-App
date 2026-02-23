@@ -13,22 +13,49 @@
     }
 @endphp
 
-<aside :class="sidebarOpen ? 'w-64' : 'w-20'"
-    class="shrink-0 h-full bg-[#0B1221] text-white transition-all duration-300 ease-in-out flex flex-col shadow-2xl z-50 overflow-hidden">
+<!-- Mobile Overlay -->
+<div x-show="mobileMenuOpen" 
+     @click="mobileMenuOpen = false" 
+     x-transition:enter="transition-opacity ease-linear duration-300"
+     x-transition:enter-start="opacity-0"
+     x-transition:enter-end="opacity-100"
+     x-transition:leave="transition-opacity ease-linear duration-300"
+     x-transition:leave-start="opacity-100"
+     x-transition:leave-end="opacity-0"
+     class="fixed inset-0 bg-black/30 z-40 md:hidden"></div>
+
+<!-- Sidebar - Responsive -->
+<aside 
+    :class="[
+        'shrink-0 h-full bg-[#0B1221] text-white flex flex-col shadow-2xl overflow-hidden',
+        'fixed md:relative inset-y-0 left-0 z-50',
+        'transition-all duration-300 ease-in-out',
+        mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
+        sidebarOpen ? 'w-64' : 'w-20'
+    ]">
     {{-- Sidebar Header --}}
     <div class="flex items-center justify-between h-16 px-6 border-b border-slate-700/50 shrink-0">
         <span x-show="sidebarOpen" x-transition
             class="text-lg font-semibold tracking-wide whitespace-nowrap">{{ 'MenuBar' }}</span>
 
-        {{-- Toggle Button --}}
+        {{-- Toggle Button - Desktop only --}}
         <button @click="sidebarOpen = !sidebarOpen"
-            class="text-slate-400 hover:text-white focus:outline-none ml-auto p-1 rounded-md hover:bg-slate-800 transition-colors">
+            class="hidden md:block text-slate-400 hover:text-white focus:outline-none ml-auto p-1 rounded-md hover:bg-slate-800 transition-colors">
             <svg x-show="sidebarOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7">
                 </path>
             </svg>
             <svg x-show="!sidebarOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
+                </path>
+            </svg>
+        </button>
+        
+        {{-- Close Button - Mobile only --}}
+        <button @click="mobileMenuOpen = false"
+            class="md:hidden text-slate-400 hover:text-white focus:outline-none ml-auto p-1 rounded-md hover:bg-slate-800 transition-colors">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
                 </path>
             </svg>
         </button>

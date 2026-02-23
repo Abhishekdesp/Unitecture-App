@@ -1,13 +1,28 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="flex h-screen bg-gray-50 overflow-hidden">
+    <div class="flex h-screen bg-gray-50 overflow-hidden" x-data="{ sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false }">
         <x-sidebar :role="Auth::user()->isAdmin() ? 'admin' : (Auth::user()->isSupervisor() ? 'supervisor' : 'employee')" />
 
         <div class="flex-1 flex flex-col overflow-hidden transition-all duration-300">
+            {{-- Mobile Header --}}
+            <div class="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+                <button @click="mobileMenuOpen = true" class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                <h1 class="text-base font-bold text-slate-800">Settings</h1>
+                <a href="{{ route('dashboard') }}" class="p-2 rounded-lg hover:bg-gray-100 text-gray-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                </a>
+            </div>
+
             <main class="flex-1 overflow-x-hidden overflow-y-auto bg-[#F8F9FB]">
-                <div class="container mx-auto px-6 py-8">
-                    <div class="mb-8 flex items-center justify-between">
+                <div class="container mx-auto px-4 sm:px-6 py-4 sm:py-8">
+                    <div class="hidden md:flex mb-6 sm:mb-8 items-center justify-between">
                         <div>
                             <h2 class="text-2xl font-bold text-slate-800">Settings</h2>
                             <p class="text-slate-400 text-sm mt-1 font-medium">Manage your application settings</p>
