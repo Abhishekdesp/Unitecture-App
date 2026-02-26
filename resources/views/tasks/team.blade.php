@@ -2,9 +2,9 @@
 
 @section('content')
     <div class="flex h-screen bg-[#F8F9FB] overflow-hidden" x-data="Object.assign(
-                { sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false },
-                teamTasks({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ auth()->user()->isAdmin() || auth()->user()->isSupervisor() ? 'true' : 'false' }}, {{ auth()->id() }}, {{ json_encode($employees ?? []) }})
-            )">
+                    { sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false },
+                    teamTasks({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ auth()->user()->isAdmin() || auth()->user()->isSupervisor() ? 'true' : 'false' }}, {{ auth()->id() }}, {{ json_encode($employees ?? []) }})
+                )">
         <x-sidebar :role="auth()->user()->isAdmin() ? 'admin' : (auth()->user()->isSupervisor() ? 'supervisor' : 'employee')" />
 
         <div class="flex-1 flex flex-col h-full overflow-hidden min-w-0">
@@ -189,6 +189,17 @@
                             </div>
                         </div>
 
+                        <!-- Search filter -->
+                        <div class="relative flex-1 min-w-[200px]">
+                            <input type="text" x-model="search" placeholder="Search tasks, projects..."
+                                class="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm transition-all bg-white">
+                            <svg class="w-5 h-5 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+
                         <!-- Status Filter -->
                         <div class="relative" x-data="{ open: false }">
                             <button type="button" @click="open = !open" title="Filter by status"
@@ -289,11 +300,11 @@
                                     class="p-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white rounded-t-xl">
                                     <div class="flex items-center gap-2">
                                         <div class="w-3 h-3 rounded-full" :class="{
-                                                                                                    'bg-red-500': stage === 'overdue',
-                                                                                                    'bg-yellow-500': stage === 'pending',
-                                                                                                    'bg-blue-500': stage === 'in_progress',
-                                                                                                    'bg-green-500': stage === 'completed'
-                                                                                                }"></div>
+                                                                                                        'bg-red-500': stage === 'overdue',
+                                                                                                        'bg-yellow-500': stage === 'pending',
+                                                                                                        'bg-blue-500': stage === 'in_progress',
+                                                                                                        'bg-green-500': stage === 'completed'
+                                                                                                    }"></div>
                                         <span class="text-sm font-bold text-slate-700 uppercase"
                                             x-text="formatStage(stage)"></span>
                                         <span class="bg-slate-200 text-slate-600 px-2 py-0.5 rounded text-xs font-bold"
@@ -318,19 +329,20 @@
                                                     <span
                                                         class="text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0"
                                                         :class="{
-                                                                                                              'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
-                                                                                                              'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
-                                                                                                              'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
-                                                                                                              'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
-                                                                                                          }"
+                                                                                                                  'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
+                                                                                                                  'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
+                                                                                                                  'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
+                                                                                                                  'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
+                                                                                                              }"
                                                         x-text="task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Normal'"></span>
                                                 </div>
                                             </div>
 
                                             <!-- Description -->
-                                            <p class="text-sm font-bold leading-tight mb-2 line-clamp-2" :class="task.status === 'closed'
-                                                                                                       ? 'text-slate-400 line-through'
-                                                                                                       : 'text-slate-800'"
+                                            <p class="text-sm font-bold leading-tight mb-2 line-clamp-2"
+                                                :class="task.status === 'closed'
+                                                                                                           ? 'text-slate-400 line-through'
+                                                                                                           : 'text-slate-800'"
                                                 x-text="(task.description || '').substring(0, 60) + ((task.description || '').length > 60 ? '...' : '')">
                                             </p>
 
@@ -391,7 +403,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <template x-for="(task, index) in filteredTasks()" :key="task.id">
+                                    <template x-for="(task, index) in filteredTasks" :key="task.id">
                                         <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors cursor-pointer"
                                             @click="openModal(task)">
                                             <td class="px-6 py-3 font-bold text-slate-900"
@@ -401,8 +413,8 @@
                                             <td class="px-6 py-3">
                                                 <div class="font-medium line-clamp-2"
                                                     :class="task.status === 'closed'
-                                                                                                             ? 'text-slate-400 line-through'
-                                                                                                             : 'text-slate-900'"
+                                                                                                                 ? 'text-slate-400 line-through'
+                                                                                                                 : 'text-slate-900'"
                                                     x-text="(task.description || '').substring(0, 80) + ((task.description || '').length > 80 ? '...' : '')">
                                                 </div>
                                             </td>
@@ -485,11 +497,11 @@
                                     <span
                                         class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider mb-2"
                                         :class="{
-                                                                                              'bg-red-50 text-red-600': selectedTask.priority === 'high',
-                                                                                              'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
-                                                                                              'bg-green-50 text-green-600': selectedTask.priority === 'low',
-                                                                                              'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
-                                                                                          }"
+                                                                                                  'bg-red-50 text-red-600': selectedTask.priority === 'high',
+                                                                                                  'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
+                                                                                                  'bg-green-50 text-green-600': selectedTask.priority === 'low',
+                                                                                                  'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
+                                                                                              }"
                                         x-text="selectedTask.priority"></span>
                                     <h2 class="text-xl font-bold text-slate-900"
                                         x-text="(selectedTask.description || '').substring(0, 120) + ((selectedTask.description || '').length > 120 ? '...' : '')">
@@ -798,6 +810,7 @@
                 taskToDelete: null,
                 deleteInProgress: false,
                 canEditDue: canEditDue,
+                search: '',
                 editEndDate: '',
                 editEndTime: '',
                 taskComments: [],
@@ -1025,18 +1038,33 @@
                 },
 
                 tasksByStage(stage) {
-                    return this.filteredTasks().filter(t => t.stage === stage);
+                    return this.filteredTasks.filter(t => t.stage === stage);
                 },
 
-                filteredTasks() {
+                get filteredTasks() {
                     let list = this.tasks;
-                    if (this.filterEmployeeIds && this.filterEmployeeIds.length > 0) {
+
+                    // Search Filter
+                    if (this.search) {
+                        const q = this.search.toLowerCase();
                         list = list.filter(t =>
-                            t.assignees && t.assignees.some(a => this.filterEmployeeIds.includes(a.id))
+                            (t.description && t.description.toLowerCase().includes(q)) ||
+                            (t.project && t.project.name && t.project.name.toLowerCase().includes(q)) ||
+                            (t.project && t.project.project_code && t.project.project_code.toLowerCase().includes(q))
                         );
                     }
+
+                    // Employee Filter
+                    if (this.filterEmployeeIds && this.filterEmployeeIds.length > 0) {
+                        const selectedIds = this.filterEmployeeIds.map(id => Number(id));
+                        list = list.filter(t =>
+                            t.assignees && t.assignees.some(a => selectedIds.includes(Number(a.id)))
+                        );
+                    }
+
+                    // Status Filter
                     if (this.filterStatuses && this.filterStatuses.length > 0) {
-                        list = list.filter(t => this.filterStatuses.includes(t.status));
+                        list = list.filter(t => this.filterStatuses.includes(String(t.status)));
                     }
                     return list;
                 },

@@ -2,9 +2,9 @@
 
 @section('content')
     <div class="flex h-screen bg-[#F8F9FB] overflow-hidden" x-data="Object.assign(
-                { sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false },
-                assignedTasks({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ auth()->user()->isAdmin() || auth()->user()->isSupervisor() ? 'true' : 'false' }}, {{ auth()->id() }})
-            )">
+                        { sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false },
+                        assignedTasks({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ auth()->user()->isAdmin() || auth()->user()->isSupervisor() ? 'true' : 'false' }}, {{ auth()->id() }})
+                    )">
         <x-sidebar :role="auth()->user()->isAdmin() ? 'admin' : (auth()->user()->isSupervisor() ? 'supervisor' : 'employee')" />
 
         <div class="flex-1 flex flex-col h-full overflow-hidden min-w-0">
@@ -211,18 +211,18 @@
                                     <button type="button" @click="filterStatuses = []; open = false"
                                         class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Clear</button>
                                 </div>
-                                <template x-for="(label, status) in filterStatusOptions" :key="status">
+                                <template x-for="statusKey in filterStatusOptions" :key="statusKey">
                                     <label
                                         class="flex items-center gap-3 px-3 py-2.5 hover:bg-indigo-50/50 cursor-pointer transition-colors group">
                                         <div class="relative flex items-center h-5">
-                                            <input type="checkbox" :checked="filterStatuses.includes(status)"
-                                                @change="toggleStatusFilter(status)"
+                                            <input type="checkbox" :checked="filterStatuses.includes(statusKey)"
+                                                @change="toggleStatusFilter(statusKey)"
                                                 class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/30 transition-all cursor-pointer">
                                         </div>
                                         <div class="w-2 h-2 rounded-full ring-2 ring-white shadow-sm"
-                                            :class="getStatusSelectColor(status).split(' ')[0]"></div>
+                                            :class="getStatusSelectColor(statusKey).split(' ')[0]"></div>
                                         <span class="text-sm font-medium text-slate-700 group-hover:text-indigo-900"
-                                            x-text="label"></span>
+                                            x-text="formatStatus(statusKey)"></span>
                                     </label>
                                 </template>
                             </div>
@@ -246,11 +246,11 @@
                                     class="p-3 sm:p-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white rounded-t-lg sm:rounded-t-xl">
                                     <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                                         <div class="w-2 h-2 sm:w-3 sm:h-3 rounded-full shrink-0" :class="{
-                                                                                                            'bg-red-500': stage === 'overdue',
-                                                                                                            'bg-yellow-500': stage === 'pending',
-                                                                                                            'bg-blue-500': stage === 'in_progress',
-                                                                                                            'bg-green-500': stage === 'completed'
-                                                                                                        }"></div>
+                                                                                                                    'bg-red-500': stage === 'overdue',
+                                                                                                                    'bg-yellow-500': stage === 'pending',
+                                                                                                                    'bg-blue-500': stage === 'in_progress',
+                                                                                                                    'bg-green-500': stage === 'completed'
+                                                                                                                }"></div>
                                         <span class="text-xs sm:text-sm font-bold text-slate-700 uppercase truncate"
                                             x-text="formatStage(stage)"></span>
                                         <span
@@ -277,11 +277,11 @@
                                                     <span
                                                         class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md border shrink-0"
                                                         :class="{
-                                                                                                                      'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
-                                                                                                                      'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
-                                                                                                                      'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
-                                                                                                                      'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
-                                                                                                                  }"
+                                                                                                                              'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
+                                                                                                                              'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
+                                                                                                                              'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
+                                                                                                                              'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
+                                                                                                                          }"
                                                         x-text="task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Normal'"></span>
                                                 </div>
                                             </div>
@@ -289,8 +289,8 @@
                                             <!-- Description -->
                                             <p class="text-xs sm:text-sm font-bold leading-tight mb-1.5 sm:mb-2 line-clamp-2 break-words"
                                                 :class="task.status === 'closed'
-                                                                                                               ? 'text-slate-400 line-through'
-                                                                                                               : 'text-slate-800'"
+                                                                                                                       ? 'text-slate-400 line-through'
+                                                                                                                       : 'text-slate-800'"
                                                 x-text="(task.description || '').substring(0, 60) + ((task.description || '').length > 60 ? '...' : '')">
                                             </p>
 
@@ -374,7 +374,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <template x-for="(task, index) in filteredTasks()" :key="task.id">
+                                    <template x-for="(task, index) in filteredTasks" :key="task.id">
                                         <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors cursor-pointer"
                                             @click="openModal(task)">
                                             <td class="px-3 sm:px-4 md:px-6 py-2 sm:py-3 font-bold text-slate-900 whitespace-nowrap"
@@ -384,8 +384,8 @@
                                             <td class="px-3 sm:px-4 md:px-6 py-2 sm:py-3 min-w-[200px]">
                                                 <div class="font-medium break-words line-clamp-2"
                                                     :class="task.status === 'closed'
-                                                                                                                     ? 'text-slate-400 line-through'
-                                                                                                                     : 'text-slate-900'"
+                                                                                                                             ? 'text-slate-400 line-through'
+                                                                                                                             : 'text-slate-900'"
                                                     x-text="(task.description || '').substring(0, 80) + ((task.description || '').length > 80 ? '...' : '')">
                                                 </div>
                                             </td>
@@ -442,7 +442,7 @@
                             </table>
                         </div>
 
-                        <div x-show="filteredTasks().length === 0" class="text-center py-12">
+                        <div x-show="filteredTasks.length === 0" class="text-center py-12">
                             <svg class="w-16 h-16 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -470,11 +470,11 @@
                                     <span
                                         class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider mb-2"
                                         :class="{
-                                                                                                      'bg-red-50 text-red-600': selectedTask.priority === 'high',
-                                                                                                      'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
-                                                                                                      'bg-green-50 text-green-600': selectedTask.priority === 'low',
-                                                                                                      'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
-                                                                                                  }"
+                                                                                                              'bg-red-50 text-red-600': selectedTask.priority === 'high',
+                                                                                                              'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
+                                                                                                              'bg-green-50 text-green-600': selectedTask.priority === 'low',
+                                                                                                              'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
+                                                                                                          }"
                                         x-text="selectedTask.priority"></span>
                                     <h2 class="text-lg sm:text-xl font-bold text-slate-900 break-words"
                                         x-text="(selectedTask.description || '').substring(0, 120) + ((selectedTask.description || '').length > 120 ? '...' : '')">
@@ -990,19 +990,16 @@
                 },
 
                 tasksByStage(stage) {
-                    const priorityOrder = { high: 0, medium: 1, low: 2, free: 3 }; // Keep priorityOrder for sorting later
-                    return this.filteredTasks()
-                        .filter(t => t.stage === stage)
-                        .sort((a, b) => (priorityOrder[a.priority] ?? 4) - (priorityOrder[b.priority] ?? 4));
+                    return this.filteredTasks.filter(t => t.stage === stage);
                 },
 
-                filteredTasks() {
+                get filteredTasks() {
                     let list = this.tasks;
                     if (this.selectedStage) {
                         list = list.filter(t => t.stage === this.selectedStage);
                     }
                     if (this.filterStatuses && this.filterStatuses.length > 0) {
-                        list = list.filter(t => this.filterStatuses.includes(t.status));
+                        list = list.filter(t => this.filterStatuses.includes(String(t.status)));
                     }
                     return list;
                 },
