@@ -1,15 +1,19 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="flex h-screen bg-gray-50 overflow-hidden" x-data="{ sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false }">
-        <x-sidebar :role="Auth::user()->isAdmin() ? 'admin' : (Auth::user()->isSupervisor() ? 'supervisor' : 'employee')" />
+    <div class="flex h-screen bg-gray-50 overflow-hidden"
+        x-data="{ sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false }">
+        <x-sidebar :role="Auth::user()->isSuperAdmin() ? 'superadmin' : (Auth::user()->isAdmin() ? 'admin' : (Auth::user()->isSupervisor() ? 'supervisor' : 'employee'))" />
 
         <div class="flex-1 flex flex-col overflow-hidden transition-all duration-300">
             <!-- Mobile Header with Menu Button -->
-            <div class="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-                <button @click="mobileMenuOpen = true" class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <div
+                class="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+                <button @click="mobileMenuOpen = true"
+                    class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
+                        </path>
                     </svg>
                 </button>
                 <h1 class="text-lg font-bold text-slate-800">{{ config('app.name', 'Unitecture') }}</h1>
@@ -21,7 +25,8 @@
                     <div class="space-y-6 sm:space-y-8">
                         <!-- Welcome Header -->
                         <div class="px-2 sm:px-0">
-                            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Welcome Back, {{ Auth::user()->name }}</h2>
+                            <h2 class="text-xl sm:text-2xl font-bold text-slate-800">Welcome Back, {{ Auth::user()->name }}
+                            </h2>
                             <p class="text-slate-400 text-xs sm:text-sm mt-1 font-medium">Logged In As
                                 {{ ucfirst(Auth::user()->role->name ?? 'Admin') }}
                             </p>
@@ -30,7 +35,7 @@
                         <!-- Action Cards Section -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
                             <!-- Card 1: Task Dashboard -->
-                            @if(!Auth::user()->isAdmin())
+                            @if(!Auth::user()->isAdmin() || Auth::user()->isSuperAdmin())
                                 <div
                                     class="bg-white rounded-xl sm:rounded-2xl shadow-[0_4px_20px_-2px_rgba(0,0,0,0.05)] border border-slate-50 p-6 sm:p-8 flex flex-col items-center text-center hover:shadow-[0_8px_30px_-4px_rgba(0,0,0,0.05)] transition-shadow duration-300">
                                     <div
@@ -43,7 +48,9 @@
                                         </svg>
                                     </div>
                                     <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-2 sm:mb-3">Task Dashboard</h3>
-                                    <p class="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 max-w-[220px] leading-relaxed font-medium">Clear view
+                                    <p
+                                        class="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 max-w-[220px] leading-relaxed font-medium">
+                                        Clear view
                                         of performance anytime.</p>
                                     <a href="{{ route('tasks.index') }}"
                                         class="w-full py-3 px-4 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm shadow-blue-200 block btn-touch">
@@ -65,7 +72,9 @@
                                     </svg>
                                 </div>
                                 <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-2 sm:mb-3">Leaves</h3>
-                                <p class="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 max-w-[220px] leading-relaxed font-medium">Manage your
+                                <p
+                                    class="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 max-w-[220px] leading-relaxed font-medium">
+                                    Manage your
                                     employee leaves and holidays.</p>
                                 <a href="{{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? route('leaves.approvals') : route('leaves.index') }}"
                                     class="w-full py-3 px-4 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm shadow-blue-200 text-center block btn-touch">
@@ -85,7 +94,9 @@
                                     </svg>
                                 </div>
                                 <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-2 sm:mb-3">Attendance</h3>
-                                <p class="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 max-w-[220px] leading-relaxed font-medium">Track your
+                                <p
+                                    class="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 max-w-[220px] leading-relaxed font-medium">
+                                    Track your
                                     teams Attendance and break.</p>
                                 @php
                                     $attendanceRoute = '#';
@@ -116,7 +127,9 @@
                                         </svg>
                                     </div>
                                     <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-2 sm:mb-3">Team Management</h3>
-                                    <p class="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 max-w-[220px] leading-relaxed font-medium">Manage your
+                                    <p
+                                        class="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 max-w-[220px] leading-relaxed font-medium">
+                                        Manage your
                                         team members and groups.</p>
                                     <a href="{{ Auth::user()->isAdmin() ? route('users.manage') : route('team.index') }}"
                                         class="w-full py-3 px-4 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm shadow-blue-200 text-center block btn-touch">
@@ -139,7 +152,9 @@
                                         </svg>
                                     </div>
                                     <h3 class="font-bold text-slate-900 text-base sm:text-lg mb-2 sm:mb-3">Settings</h3>
-                                    <p class="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 max-w-[220px] leading-relaxed font-medium">Configure
+                                    <p
+                                        class="text-xs sm:text-sm text-slate-500 mb-6 sm:mb-8 max-w-[220px] leading-relaxed font-medium">
+                                        Configure
                                         system and roles.</p>
                                     <a href="{{ route('settings.index') }}"
                                         class="w-full py-3 px-4 bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-bold rounded-lg transition-all shadow-sm shadow-blue-200 text-center block btn-touch">
