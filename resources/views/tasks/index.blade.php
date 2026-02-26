@@ -2,13 +2,13 @@
 
 @section('content')
     <div class="flex h-screen bg-[#F8F9FB] overflow-hidden" x-data="Object.assign(
-                                        { sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false },
-                                        taskManager({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ json_encode($counts) }}, {{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? 'true' : 'false' }}, {{ json_encode($employees ?? []) }}, {{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? 'true' : 'false' }}, {{ Auth::id() }}, {{ json_encode($scope ?? 'assigned') }}, {{ isset($showTeamToggle) && $showTeamToggle ? 'true' : 'false' }}, {{ isset($showAllToggle) && $showAllToggle ? 'true' : 'false' }})
-                                    )" x-init="
-                                                                                                                    @if(session('success'))
-                                                                                                                        showToast('{{ addslashes(session('success')) }}', 'success');
-                                                                                                                    @endif
-                                                                                                                 ">
+                                                { sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false },
+                                                taskManager({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ json_encode($counts) }}, {{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? 'true' : 'false' }}, {{ json_encode($employees ?? []) }}, {{ Auth::user()->isAdmin() || Auth::user()->isSupervisor() ? 'true' : 'false' }}, {{ Auth::id() }}, {{ json_encode($scope ?? 'assigned') }}, {{ isset($showTeamToggle) && $showTeamToggle ? 'true' : 'false' }}, {{ isset($showAllToggle) && $showAllToggle ? 'true' : 'false' }})
+                                            )" x-init="
+                                                                                                                            @if(session('success'))
+                                                                                                                                showToast('{{ addslashes(session('success')) }}', 'success');
+                                                                                                                            @endif
+                                                                                                                         ">
         <!-- Sidebar -->
         @php
             $userRole = 'employee';
@@ -405,11 +405,11 @@
                                     x-text="task.project?.name || 'No Project'"></div>
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold"
                                     :class="{
-                                                                                                                                                'bg-red-100 text-red-700': task.priority === 'high',
-                                                                                                                                                'bg-yellow-100 text-yellow-700': task.priority === 'medium',
-                                                                                                                                                'bg-green-100 text-green-700': task.priority === 'low',
-                                                                                                                                                'bg-purple-100 text-purple-700': task.priority === 'free'
-                                                                                                                                            }"
+                                                                                                                                                        'bg-red-100 text-red-700': task.priority === 'high',
+                                                                                                                                                        'bg-yellow-100 text-yellow-700': task.priority === 'medium',
+                                                                                                                                                        'bg-green-100 text-green-700': task.priority === 'low',
+                                                                                                                                                        'bg-purple-100 text-purple-700': task.priority === 'free'
+                                                                                                                                                    }"
                                     x-text="task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Normal'">
                                 </span>
                             </div>
@@ -417,8 +417,8 @@
                             <!-- Description -->
                             <p class="mt-3 text-lg font-semibold leading-snug line-clamp-1"
                                 :class="task.status === 'closed'
-                                                                                                                                            ? 'text-slate-400 line-through'
-                                                                                                                                            : 'text-slate-900'"
+                                                                                                                                                    ? 'text-slate-400 line-through'
+                                                                                                                                                    : 'text-slate-900'"
                                 :title="task.description || ''"
                                 x-text="(task.description || '').length > 30 ? (task.description || '').substring(0, 30) + '...' : (task.description || '')">
                             </p>
@@ -486,11 +486,11 @@
                                     <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
                                         <div class="w-2 h-2 sm:w-3 sm:h-3 rounded-full shrink-0"
                                             :class="{
-                                                                                                                                                        'bg-red-500': stage === 'overdue',
-                                                                                                                                                        'bg-yellow-500': stage === 'pending',
-                                                                                                                                                        'bg-blue-500': stage === 'in_progress',
-                                                                                                                                                        'bg-green-500': stage === 'completed'
-                                                                                                                                                    }">
+                                                                                                                                                                'bg-red-500': stage === 'overdue',
+                                                                                                                                                                'bg-yellow-500': stage === 'pending',
+                                                                                                                                                                'bg-blue-500': stage === 'in_progress',
+                                                                                                                                                                'bg-green-500': stage === 'completed'
+                                                                                                                                                            }">
                                         </div>
                                         <span class="text-xs sm:text-sm font-bold text-slate-700 uppercase truncate"
                                             x-text="formatStage(stage)"></span>
@@ -514,18 +514,18 @@
                                                     <span
                                                         class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md border shrink-0"
                                                         :class="{
-                                                                                                                                                                'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
-                                                                                                                                                                'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
-                                                                                                                                                                'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
-                                                                                                                                                                'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
-                                                                                                                                                            }"
+                                                                                                                                                                        'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
+                                                                                                                                                                        'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
+                                                                                                                                                                        'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
+                                                                                                                                                                        'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
+                                                                                                                                                                    }"
                                                         x-text="task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Normal'"></span>
                                                 </div>
                                             </div>
                                             <p class="text-xs sm:text-sm font-bold leading-tight mb-1.5 sm:mb-2 line-clamp-2 break-words"
                                                 :class="task.status === 'closed'
-                                                                                                                                                           ? 'text-slate-400 line-through'
-                                                                                                                                                           : 'text-slate-800'"
+                                                                                                                                                                   ? 'text-slate-400 line-through'
+                                                                                                                                                                   : 'text-slate-800'"
                                                 x-text="(task.description || '').substring(0, 60) + ((task.description || '').length > 60 ? '...' : '')">
                                             </p>
                                             <div
@@ -613,8 +613,8 @@
                                         <td class="px-3 sm:px-4 py-2 sm:py-3 min-w-[200px]">
                                             <div class="font-medium break-words line-clamp-2"
                                                 :class="task.status === 'closed'
-                                                                                                                                                             ? 'text-slate-400 line-through'
-                                                                                                                                                             : 'text-slate-900'"
+                                                                                                                                                                     ? 'text-slate-400 line-through'
+                                                                                                                                                                     : 'text-slate-900'"
                                                 x-text="(task.description || '').substring(0, 80) + ((task.description || '').length > 80 ? '...' : '')">
                                             </div>
                                         </td>
@@ -693,11 +693,11 @@
                                         <span
                                             class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider mb-2"
                                             :class="{
-                                                                                                                                                      'bg-red-50 text-red-600': selectedTask.priority === 'high',
-                                                                                                                                                      'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
-                                                                                                                                                      'bg-green-50 text-green-600': selectedTask.priority === 'low',
-                                                                                                                                                      'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
-                                                                                                                                                  }"
+                                                                                                                                                              'bg-red-50 text-red-600': selectedTask.priority === 'high',
+                                                                                                                                                              'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
+                                                                                                                                                              'bg-green-50 text-green-600': selectedTask.priority === 'low',
+                                                                                                                                                              'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
+                                                                                                                                                          }"
                                             x-text="selectedTask.priority"></span>
                                         <h2 class="text-lg sm:text-xl font-bold text-slate-900 break-words"
                                             x-text="(selectedTask.description || '').substring(0, 120) + ((selectedTask.description || '').length > 120 ? '...' : '')">
@@ -1030,10 +1030,10 @@
                 filterStatuses: [],
                 appliedEmployeeIds: [],
                 appliedStatuses: [],
-                search: '',
+                search: (new URLSearchParams(window.location.search)).get('search') || '',
                 sidebarOpen: true,
-                view: 'overview',
-                filterStatus: 'all',
+                view: (new URLSearchParams(window.location.search)).get('view') || 'overview',
+                filterStatus: (new URLSearchParams(window.location.search)).get('filterStatus') || 'all',
                 selectedTask: null,
                 showLogs: false,
                 taskLogs: [],
@@ -1076,6 +1076,42 @@
                     }, 5000);
                 },
 
+                init() {
+                    const params = new URLSearchParams(window.location.search);
+
+                    const employeeIdsFromUrl = params.get('employee_ids');
+                    if (employeeIdsFromUrl) {
+                        this.appliedEmployeeIds = employeeIdsFromUrl.split(',').map(id => Number(id));
+                        this.filterEmployeeIds = [...this.appliedEmployeeIds];
+                    }
+
+                    const statusesFromUrl = params.get('statuses');
+                    if (statusesFromUrl) {
+                        this.appliedStatuses = statusesFromUrl.split(',').filter(s => s);
+                        this.filterStatuses = [...this.appliedStatuses];
+                    }
+
+                    this.recomputeCounts();
+
+                    // Watch for view and filterStatus changes to update URL
+                    this.$watch('view', val => this.updateUrlParam('view', val));
+                    this.$watch('filterStatus', val => this.updateUrlParam('filterStatus', val));
+                    this.$watch('search', val => {
+                        this.updateUrlParam('search', val);
+                        this.recomputeCounts();
+                    });
+                },
+
+                updateUrlParam(key, value) {
+                    const url = new URL(window.location.href);
+                    if (value && value !== 'all' && (Array.isArray(value) ? value.length > 0 : true)) {
+                        url.searchParams.set(key, Array.isArray(value) ? value.join(',') : value);
+                    } else {
+                        url.searchParams.delete(key);
+                    }
+                    window.history.replaceState({}, '', url);
+                },
+
                 hasScope(target) {
                     if (!this.scope) return false;
                     let scopes = this.scope.split(',').filter(s => s);
@@ -1083,27 +1119,32 @@
                 },
 
                 toggleScope(target) {
-                    let currentScopes = this.scope ? this.scope.split(',').filter(s => s) : [];
+                    const url = new URL(window.location.href);
+                    let params = url.searchParams;
+                    let currentScope = params.get('scope') || 'assigned';
+                    let currentScopes = currentScope.split(',').filter(s => s);
 
                     if (target === 'all') {
-                        // If all is selected, we just go to all (exclusive)
-                        window.location.href = "{{ route('tasks.index') }}?scope=all";
-                        return;
-                    }
-
-                    // If 'all' was in there, clear it
-                    if (currentScopes.includes('all')) {
-                        currentScopes = [];
-                    }
-
-                    if (currentScopes.includes(target)) {
-                        currentScopes = currentScopes.filter(s => s !== target);
+                        params.set('scope', 'all');
                     } else {
-                        currentScopes.push(target);
+                        if (currentScopes.includes('all')) {
+                            currentScopes = [];
+                        }
+
+                        if (currentScopes.includes(target)) {
+                            currentScopes = currentScopes.filter(s => s !== target);
+                        } else {
+                            currentScopes.push(target);
+                        }
+
+                        if (currentScopes.length === 0) {
+                            currentScopes = ['assigned'];
+                        }
+                        params.set('scope', currentScopes.join(','));
                     }
 
-                    let newScope = currentScopes.join(',');
-                    window.location.href = "{{ route('tasks.index') }}?scope=" + newScope;
+                    // Preserve current state in the URL before navigating
+                    window.location.href = url.pathname + '?' + params.toString();
                 },
 
                 getStageBadgeColor(stage) {
@@ -1156,12 +1197,37 @@
 
 
                 recomputeCounts() {
+                    let baseTasks = this.tasks;
+
+                    // Apply Search
+                    if (this.search) {
+                        const q = this.search.toLowerCase();
+                        baseTasks = baseTasks.filter(t =>
+                            (t.description && t.description.toLowerCase().includes(q)) ||
+                            (t.project && t.project.name && t.project.name.toLowerCase().includes(q)) ||
+                            (t.project && t.project.project_code && t.project.project_code.toLowerCase().includes(q))
+                        );
+                    }
+
+                    // Apply Employee(s)
+                    if (this.appliedEmployeeIds && this.appliedEmployeeIds.length > 0) {
+                        const selectedIds = this.appliedEmployeeIds.map(id => Number(id));
+                        baseTasks = baseTasks.filter(t =>
+                            t.assignees && t.assignees.some(a => selectedIds.includes(Number(a.id)))
+                        );
+                    }
+
+                    // Apply Status(es)
+                    if (this.appliedStatuses && this.appliedStatuses.length > 0) {
+                        baseTasks = baseTasks.filter(t => this.appliedStatuses.includes(String(t.status)));
+                    }
+
                     this.counts = {
-                        all: this.tasks.length,
-                        pending: this.tasks.filter(t => t.stage === 'pending').length,
-                        in_progress: this.tasks.filter(t => t.stage === 'in_progress').length,
-                        completed: this.tasks.filter(t => t.stage === 'completed').length,
-                        overdue: this.tasks.filter(t => t.stage === 'overdue').length,
+                        all: baseTasks.length,
+                        pending: baseTasks.filter(t => t.stage === 'pending').length,
+                        in_progress: baseTasks.filter(t => t.stage === 'in_progress').length,
+                        completed: baseTasks.filter(t => t.stage === 'completed').length,
+                        overdue: baseTasks.filter(t => t.stage === 'overdue').length,
                     };
                 },
 
@@ -1341,11 +1407,13 @@
 
                 applyEmployeeFilters() {
                     this.appliedEmployeeIds = [...this.filterEmployeeIds];
+                    this.updateUrlParam('employee_ids', this.appliedEmployeeIds);
                     this.recomputeCounts();
                 },
 
                 applyStatusFilters() {
                     this.appliedStatuses = [...this.filterStatuses];
+                    this.updateUrlParam('statuses', this.appliedStatuses);
                     this.recomputeCounts();
                 },
 
