@@ -191,7 +191,7 @@
                                 <tbody class="divide-y divide-slate-100">
                                     @forelse($leaves as $leave)
                                         <tr class="hover:bg-slate-50/50 transition-colors"
-                                            x-show="filterStatus === 'all' || (filterStatus === 'rejected' && '{{ $leave->status }}' === 'rejected') || (filterStatus === 'approved' && ['approved', 'approved_by_superadmin'].includes('{{ $leave->status }}'))">
+                                            x-show="filterStatus === 'all' || (filterStatus === 'pending' && ['pending', 'approved_by_supervisor'].includes('{{ $leave->status }}')) || (filterStatus === 'rejected' && '{{ $leave->status }}' === 'rejected') || (filterStatus === 'approved' && ['approved', 'approved_by_superadmin'].includes('{{ $leave->status }}'))">
                                             {{-- Leave Type / Reason --}}
                                             <td class="px-3 sm:px-6 py-4 sm:py-5">
                                                 <p class="font-semibold text-slate-900 text-xs sm:text-sm" title="{{ $leave->reason }}">

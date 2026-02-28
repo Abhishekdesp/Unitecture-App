@@ -14,19 +14,14 @@
 @endphp
 
 <!-- Mobile Overlay -->
-<div x-show="mobileMenuOpen" 
-     @click="mobileMenuOpen = false" 
-     x-transition:enter="transition-opacity ease-linear duration-300"
-     x-transition:enter-start="opacity-0"
-     x-transition:enter-end="opacity-100"
-     x-transition:leave="transition-opacity ease-linear duration-300"
-     x-transition:leave-start="opacity-100"
-     x-transition:leave-end="opacity-0"
-     class="fixed inset-0 bg-black/30 z-40 md:hidden"></div>
+<div x-show="mobileMenuOpen" @click="mobileMenuOpen = false"
+    x-transition:enter="transition-opacity ease-linear duration-300" x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-linear duration-300"
+    x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+    class="fixed inset-0 bg-black/30 z-40 md:hidden"></div>
 
 <!-- Sidebar - Responsive -->
-<aside 
-    :class="[
+<aside :class="[
         'shrink-0 h-full bg-[#0B1221] text-white flex flex-col shadow-2xl overflow-hidden',
         'fixed md:relative inset-y-0 left-0 z-50',
         'transition-all duration-300 ease-in-out',
@@ -50,7 +45,7 @@
                 </path>
             </svg>
         </button>
-        
+
         {{-- Close Button - Mobile only --}}
         <button @click="mobileMenuOpen = false"
             class="md:hidden text-slate-400 hover:text-white focus:outline-none ml-auto p-1 rounded-md hover:bg-slate-800 transition-colors">
@@ -187,9 +182,9 @@
             {{-- Approvals --}}
             @if($role === 'admin' || $role === 'superadmin' || $role === 'supervisor')
                 <div x-data="{ 
-                    open: localStorage.getItem('sidebar_approvals_open') === 'true', 
-                    init() { this.$watch('open', val => localStorage.setItem('sidebar_approvals_open', val)) } 
-                }" class="space-y-1">
+                        open: localStorage.getItem('sidebar_approvals_open') === 'true', 
+                        init() { this.$watch('open', val => localStorage.setItem('sidebar_approvals_open', val)) } 
+                    }" class="space-y-1">
                     <div @click="sidebarOpen ? (open = !open) : (sidebarOpen = true)"
                         class="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-slate-300 rounded-md hover:bg-slate-800 hover:text-white group transition-colors duration-200 cursor-pointer relative"
                         :class="!sidebarOpen ? 'justify-center' : ''">
@@ -349,7 +344,8 @@
                 </div>
                 <div x-show="sidebarOpen" x-transition class="ml-3 overflow-hidden">
                     <p class="text-sm font-medium text-white truncate">{{ Auth::user()->name ?? 'User' }}</p>
-                    <p class="text-xs text-slate-400 truncate">{{ $role === 'superadmin' ? 'Super Admin' : ucfirst($role ?? 'Role') }}</p>
+                    <p class="text-xs text-slate-400 truncate">
+                        {{ $role === 'superadmin' ? 'Super Admin' : ucfirst($role ?? 'Role') }}</p>
                 </div>
             </button>
 

@@ -1214,6 +1214,74 @@ class TaskController extends Controller
     }
 
     /**
+     * Display task logs and performance metrics.
+     */
+    public function logs(Task $task)
+    {
+        $user = Auth::user();
+        if (!$this->canViewTask($user, $task)) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $logs = $task->logs()->with('user')->get();
+
+        $metrics = [
+            'review_time' => [
+                'label' => 'Review Time (Supervisor)',
+                'value' => $this->formatDuration($task->getTotalReviewTimeInSeconds()),
+                'description' => 'Total duration for which the task was in "Under Review" status.'
+            ],
+            'supervisor_response_time' => [
+                'label' => 'Response Time (Supervisor)',
+                'value' => $this->formatDuration($task->getSupervisorResponseTimeInSeconds()),
+                'description' => 'Time taken by supervisor to change status from "Completed" to "Under Review", "Revision", or "Closed".'
+            ],
+            'employee_completion_time' => [
+                'label' => 'Completion Time (Employee)',
+                'value' => $this->formatDuration($task->getCompletionTimeInSeconds()),
+                'description' => 'Time from when the employee first started the task (WIP) until it was marked as Completed.'
+            ],
+            'employee_response_time' => [
+                'label' => 'Response Time (Employee)',
+                'value' => $this->formatDuration($task->getEmployeeResponseTimeInSeconds()),
+                'description' => 'Time from task creation to when the employee first started (WIP).'
+            ],
+            'corrections_count' => [
+                'label' => 'Revisions/Corrections',
+                'value' => $task->getCorrectionCount(),
+                'description' => 'Number of times the task was sent back for correction or revision.'
+            ],
+        ];
+
+        return view('tasks.logs', compact('task', 'logs', 'metrics'));
+    }
+
+    /**
+     * Format seconds into human readable duration (e.g. 2d 5h 30m).
+     */
+    private function formatDuration(?int $seconds): string
+    {
+        if ($seconds === null || $seconds < 0)
+            return 'N/A';
+        if ($seconds === 0)
+            return '0m';
+
+        $days = floor($seconds / 86400);
+        $hours = floor(($seconds % 86400) / 3600);
+        $minutes = floor(($seconds % 3600) / 60);
+
+        $parts = [];
+        if ($days > 0)
+            $parts[] = "{$days}d";
+        if ($hours > 0)
+            $parts[] = "{$hours}h";
+        if ($minutes > 0 || empty($parts))
+            $parts[] = "{$minutes}m";
+
+        return implode(' ', $parts);
+    }
+
+    /**
      * Determine if the user can view/comment on the task.
      */
     private function canViewTask(User $user, Task $task): bool

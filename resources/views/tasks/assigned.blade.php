@@ -2,46 +2,49 @@
 
 @section('content')
     <div class="flex h-screen bg-[#F8F9FB] overflow-hidden"
-        x-data="Object.assign(
-            { sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false },
-            assignedTasks({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ auth()->user()->isAdmin() || auth()->user()->isSupervisor() ? 'true' : 'false' }}, {{ auth()->id() }})
-        )">
-        <x-sidebar :role="auth()->user()->isAdmin() ? 'admin' : (auth()->user()->isSupervisor() ? 'supervisor' : 'employee')" />
+        x-data="assignedTasks({{ json_encode($tasks) }}, {{ json_encode($statuses) }}, {{ json_encode($stages) }}, {{ auth()->user()->isAdmin() || auth()->user()->isSupervisor() ? 'true' : 'false' }}, {{ auth()->id() }})">
+        <x-sidebar :role="auth()->user()->isSuperAdmin() ? 'superadmin' : (auth()->user()->isAdmin() ? 'admin' : (auth()->user()->isSupervisor() ? 'supervisor' : 'employee'))" />
 
         <div class="flex-1 flex flex-col h-full overflow-hidden min-w-0">
             <!-- Mobile Header -->
             <div class="md:hidden bg-white border-b border-gray-200 sticky top-0 z-30">
                 <!-- Top Row -->
                 <div class="px-4 py-3 flex items-center justify-between">
-                    <button @click="mobileMenuOpen = true" class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button @click="mobileMenuOpen = true"
+                        class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
                     </button>
                     <h1 class="text-base font-bold text-slate-800">My Tasks</h1>
                     <button @click="window.location.reload()" class="p-2 rounded-lg hover:bg-gray-100 text-gray-700">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                            </path>
                         </svg>
                     </button>
                 </div>
-                
+
                 <!-- Bottom Row: View Controls -->
                 <div class="px-4 py-2 flex items-center gap-2">
                     <!-- View Toggle -->
                     <div class="flex bg-slate-50 border border-slate-200 p-0.5 rounded-lg gap-0.5">
-                        <button @click="view = 'vertical'"
-                            class="p-2 rounded-md transition-all"
+                        <button @click="view = 'vertical'" class="p-2 rounded-md transition-all"
                             :class="view === 'vertical' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'">
                             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M5 3a2 2 0 012-2h6a2 2 0 012 2v6a2 2 0 01-2 2H7a2 2 0 01-2-2V3zM5 13a2 2 0 012-2h6a2 2 0 012 2v2a2 2 0 01-2 2H7a2 2 0 01-2-2v-2z"></path>
+                                <path
+                                    d="M5 3a2 2 0 012-2h6a2 2 0 012 2v6a2 2 0 01-2 2H7a2 2 0 01-2-2V3zM5 13a2 2 0 012-2h6a2 2 0 012 2v2a2 2 0 01-2 2H7a2 2 0 01-2-2v-2z">
+                                </path>
                             </svg>
                         </button>
-                        <button @click="view = 'horizontal'"
-                            class="p-2 rounded-md transition-all"
+                        <button @click="view = 'horizontal'" class="p-2 rounded-md transition-all"
                             :class="view === 'horizontal' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500'">
                             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+                                <path fill-rule="evenodd"
+                                    d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
+                                    clip-rule="evenodd"></path>
                             </svg>
                         </button>
                     </div>
@@ -146,35 +149,35 @@
                         <button @click="selectedStage = null"
                             class="px-4 py-2 rounded-lg text-sm font-semibold transition-all border whitespace-nowrap"
                             :class="selectedStage === null ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-300 text-slate-700 hover:border-slate-400'">
-                            All Tasks (<span x-text="tasks.length"></span>)
+                            All Tasks (<span x-text="counts.all"></span>)
                         </button>
 
                         <button @click="selectedStage = 'overdue'"
                             class="px-4 py-2 rounded-lg text-sm font-semibold transition-all border flex items-center gap-2 whitespace-nowrap"
                             :class="selectedStage === 'overdue' ? 'bg-red-100 border-red-500 text-red-700' : 'bg-white border-slate-300 text-slate-700 hover:border-slate-400'">
                             <span class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
-                            Overdue
+                            Overdue (<span x-text="counts.overdue"></span>)
                         </button>
 
                         <button @click="selectedStage = 'pending'"
                             class="px-4 py-2 rounded-lg text-sm font-semibold transition-all border flex items-center gap-2 whitespace-nowrap"
                             :class="selectedStage === 'pending' ? 'bg-yellow-100 border-yellow-500 text-yellow-700' : 'bg-white border-slate-300 text-slate-700 hover:border-slate-400'">
                             <span class="w-2 h-2 rounded-full bg-yellow-500 shrink-0"></span>
-                            Pending
+                            Pending (<span x-text="counts.pending"></span>)
                         </button>
 
                         <button @click="selectedStage = 'in_progress'"
                             class="px-4 py-2 rounded-lg text-sm font-semibold transition-all border flex items-center gap-2 whitespace-nowrap"
                             :class="selectedStage === 'in_progress' ? 'bg-blue-100 border-blue-500 text-blue-700' : 'bg-white border-slate-300 text-slate-700 hover:border-slate-400'">
                             <span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>
-                            In Progress
+                            In Progress (<span x-text="counts.in_progress"></span>)
                         </button>
 
                         <button @click="selectedStage = 'completed'"
                             class="px-4 py-2 rounded-lg text-sm font-semibold transition-all border flex items-center gap-2 whitespace-nowrap"
                             :class="selectedStage === 'completed' ? 'bg-green-100 border-green-500 text-green-700' : 'bg-white border-slate-300 text-slate-700 hover:border-slate-400'">
                             <span class="w-2 h-2 rounded-full bg-green-500 shrink-0"></span>
-                            Completed
+                            Completed (<span x-text="counts.completed"></span>)
                         </button>
 
                         <div class="h-6 w-px bg-slate-300 mx-2 hidden sm:block"></div>
@@ -188,9 +191,9 @@
                                         d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
                                     </path>
                                 </svg>
-                                <span x-show="filterStatuses.length > 0"
+                                <span x-show="appliedStatuses.length > 0"
                                     class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2 py-0.5 rounded-full"
-                                    x-text="filterStatuses.length"></span>
+                                    x-text="appliedStatuses.length"></span>
                                 <svg class="w-4 h-4 transition-transform" :class="open && 'rotate-180'" fill="none"
                                     stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -203,21 +206,26 @@
                                     class="px-3 py-2 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                                     <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Select
                                         Status</span>
-                                    <button type="button" @click="filterStatuses = []; open = false"
-                                        class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Clear</button>
+                                    <div class="flex items-center gap-3">
+                                        <button type="button"
+                                            @click="filterStatuses = []; appliedStatuses = []; applyStatusFilters(); open = false"
+                                            class="text-xs font-semibold text-slate-400 hover:text-slate-600">Clear</button>
+                                        <button type="button" @click="applyStatusFilters(); open = false"
+                                            class="text-xs font-bold text-indigo-600 hover:text-indigo-800">Apply</button>
+                                    </div>
                                 </div>
-                                <template x-for="(label, status) in statusOptions" :key="status">
+                                <template x-for="statusKey in filterStatusOptions" :key="statusKey">
                                     <label
                                         class="flex items-center gap-3 px-3 py-2.5 hover:bg-indigo-50/50 cursor-pointer transition-colors group">
                                         <div class="relative flex items-center h-5">
-                                            <input type="checkbox" :checked="filterStatuses.includes(status)"
-                                                @change="toggleStatusFilter(status)"
+                                            <input type="checkbox" :checked="filterStatuses.includes(statusKey)"
+                                                @change="toggleStatusFilter(statusKey)"
                                                 class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500/30 transition-all cursor-pointer">
                                         </div>
                                         <div class="w-2 h-2 rounded-full ring-2 ring-white shadow-sm"
-                                            :class="getStatusSelectColor(status).split(' ')[0]"></div>
+                                            :class="getStatusSelectColor(statusKey).split(' ')[0]"></div>
                                         <span class="text-sm font-medium text-slate-700 group-hover:text-indigo-900"
-                                            x-text="label"></span>
+                                            x-text="formatStatus(statusKey)"></span>
                                     </label>
                                 </template>
                             </div>
@@ -240,12 +248,14 @@
                                 <div
                                     class="p-3 sm:p-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white rounded-t-lg sm:rounded-t-xl">
                                     <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                                        <div class="w-2 h-2 sm:w-3 sm:h-3 rounded-full shrink-0" :class="{
-                                                                                                    'bg-red-500': stage === 'overdue',
-                                                                                                    'bg-yellow-500': stage === 'pending',
-                                                                                                    'bg-blue-500': stage === 'in_progress',
-                                                                                                    'bg-green-500': stage === 'completed'
-                                                                                                }"></div>
+                                        <div class="w-2 h-2 sm:w-3 sm:h-3 rounded-full shrink-0"
+                                            :class="{
+                                                                                                                                            'bg-red-500': stage === 'overdue',
+                                                                                                                                            'bg-yellow-500': stage === 'pending',
+                                                                                                                                            'bg-blue-500': stage === 'in_progress',
+                                                                                                                                            'bg-green-500': stage === 'completed'
+                                                                                                                                        }">
+                                        </div>
                                         <span class="text-xs sm:text-sm font-bold text-slate-700 uppercase truncate"
                                             x-text="formatStage(stage)"></span>
                                         <span
@@ -272,11 +282,11 @@
                                                     <span
                                                         class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md border shrink-0"
                                                         :class="{
-                                                                                                              'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
-                                                                                                              'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
-                                                                                                              'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
-                                                                                                              'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
-                                                                                                          }"
+                                                                                                                                                      'text-red-600 bg-red-50 border-red-100': task.priority === 'high',
+                                                                                                                                                      'text-yellow-600 bg-yellow-50 border-yellow-100': task.priority === 'medium',
+                                                                                                                                                      'text-green-600 bg-green-50 border-green-100': task.priority === 'low',
+                                                                                                                                                      'text-purple-600 bg-purple-50 border-purple-100': task.priority === 'free'
+                                                                                                                                                  }"
                                                         x-text="task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'Normal'"></span>
                                                 </div>
                                             </div>
@@ -284,8 +294,8 @@
                                             <!-- Description -->
                                             <p class="text-xs sm:text-sm font-bold leading-tight mb-1.5 sm:mb-2 line-clamp-2 break-words"
                                                 :class="task.status === 'closed'
-                                                                                                       ? 'text-slate-400 line-through'
-                                                                                                       : 'text-slate-800'"
+                                                                                                                                               ? 'text-slate-400 line-through'
+                                                                                                                                               : 'text-slate-800'"
                                                 x-text="(task.description || '').substring(0, 60) + ((task.description || '').length > 60 ? '...' : '')">
                                             </p>
 
@@ -369,7 +379,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <template x-for="(task, index) in filteredTasks()" :key="task.id">
+                                    <template x-for="(task, index) in filteredTasks" :key="task.id">
                                         <tr class="border-b border-slate-100 hover:bg-slate-50 transition-colors cursor-pointer"
                                             @click="openModal(task)">
                                             <td class="px-3 sm:px-4 md:px-6 py-2 sm:py-3 font-bold text-slate-900 whitespace-nowrap"
@@ -379,8 +389,8 @@
                                             <td class="px-3 sm:px-4 md:px-6 py-2 sm:py-3 min-w-[200px]">
                                                 <div class="font-medium break-words line-clamp-2"
                                                     :class="task.status === 'closed'
-                                                                                                             ? 'text-slate-400 line-through'
-                                                                                                             : 'text-slate-900'"
+                                                                                                                                                     ? 'text-slate-400 line-through'
+                                                                                                                                                     : 'text-slate-900'"
                                                     x-text="(task.description || '').substring(0, 80) + ((task.description || '').length > 80 ? '...' : '')">
                                                 </div>
                                             </td>
@@ -437,7 +447,7 @@
                             </table>
                         </div>
 
-                        <div x-show="filteredTasks().length === 0" class="text-center py-12">
+                        <div x-show="filteredTasks.length === 0" class="text-center py-12">
                             <svg class="w-16 h-16 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -465,11 +475,11 @@
                                     <span
                                         class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider mb-2"
                                         :class="{
-                                                                                              'bg-red-50 text-red-600': selectedTask.priority === 'high',
-                                                                                              'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
-                                                                                              'bg-green-50 text-green-600': selectedTask.priority === 'low',
-                                                                                              'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
-                                                                                          }"
+                                                                                                                                      'bg-red-50 text-red-600': selectedTask.priority === 'high',
+                                                                                                                                      'bg-yellow-50 text-yellow-600': selectedTask.priority === 'medium',
+                                                                                                                                      'bg-green-50 text-green-600': selectedTask.priority === 'low',
+                                                                                                                                      'bg-purple-50 text-purple-600': selectedTask.priority === 'free'
+                                                                                                                                  }"
                                         x-text="selectedTask.priority"></span>
                                     <h2 class="text-lg sm:text-xl font-bold text-slate-900 break-words"
                                         x-text="(selectedTask.description || '').substring(0, 120) + ((selectedTask.description || '').length > 120 ? '...' : '')">
@@ -477,13 +487,24 @@
                                     <p class="text-xs sm:text-sm text-slate-500 font-medium truncate"
                                         x-text="selectedTask.project?.name"></p>
                                 </div>
-                                <button @click="selectedTask = null"
-                                    class="text-slate-400 hover:text-slate-600 bg-slate-50 p-2 rounded-full transition-colors shrink-0">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M6 18L18 6M6 6l12 12"></path>
-                                    </svg>
-                                </button>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <a :href="'/tasks/' + selectedTask.id + '/logs'"
+                                        class="text-slate-400 hover:text-indigo-600 bg-slate-50 p-2 rounded-full transition-colors"
+                                        title="View Detailed History & Metrics">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                                            </path>
+                                        </svg>
+                                    </a>
+                                    <button @click="selectedTask = null"
+                                        class="text-slate-400 hover:text-slate-600 bg-slate-50 p-2 rounded-full transition-colors shrink-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M6 18L18 6M6 6l12 12"></path>
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="p-4 sm:p-6 space-y-4 sm:space-y-6">
@@ -756,9 +777,10 @@
                 tasks: initialTasks,
                 statuses: statuses,
                 stages: stages,
-                sidebarOpen: true,
-                view: 'vertical',
-                selectedStage: null,
+                sidebarOpen: window.innerWidth >= 769,
+                mobileMenuOpen: false,
+                view: (new URLSearchParams(window.location.search)).get('view') || 'vertical',
+                selectedStage: (new URLSearchParams(window.location.search)).get('selectedStage') || null,
                 selectedTask: null,
                 showDeleteConfirm: false,
                 taskToDelete: null,
@@ -776,11 +798,13 @@
                 initialAssigneeIds: [],
                 initialTaggedIds: [],
                 filterStatuses: [],
+                appliedStatuses: [],
                 availableEmployees: [],
                 showAddPeopleModal: false,
                 showTagModal: false,
                 currentUserId: currentUserId,
                 pendingStatusChanged: false,
+                counts: { all: 0, pending: 0, in_progress: 0, completed: 0, overdue: 0 },
 
                 toast: {
                     show: false,
@@ -799,6 +823,50 @@
                     }, 4000);
                 },
 
+                init() {
+                    const params = new URLSearchParams(window.location.search);
+                    const statusesFromUrl = params.get('statuses');
+                    if (statusesFromUrl) {
+                        this.appliedStatuses = statusesFromUrl.split(',').filter(s => s);
+                        this.filterStatuses = [...this.appliedStatuses];
+                    }
+
+                    this.recomputeCounts();
+
+                    this.$watch('view', val => this.updateUrlParam('view', val));
+                    this.$watch('selectedStage', val => {
+                        this.updateUrlParam('selectedStage', val);
+                        this.recomputeCounts();
+                    });
+                },
+
+                recomputeCounts() {
+                    const base = this.tasks.filter(t => {
+                        if (this.appliedStatuses.length > 0) {
+                            return this.appliedStatuses.includes(String(t.status));
+                        }
+                        return true;
+                    });
+
+                    this.counts = {
+                        all: base.length,
+                        pending: base.filter(t => t.stage === 'pending').length,
+                        in_progress: base.filter(t => t.stage === 'in_progress').length,
+                        completed: base.filter(t => t.stage === 'completed').length,
+                        overdue: base.filter(t => t.stage === 'overdue').length,
+                    };
+                },
+
+                updateUrlParam(key, value) {
+                    const url = new URL(window.location.href);
+                    if (value && (Array.isArray(value) ? value.length > 0 : true)) {
+                        url.searchParams.set(key, Array.isArray(value) ? value.join(',') : value);
+                    } else {
+                        url.searchParams.delete(key);
+                    }
+                    window.history.replaceState({}, '', url);
+                },
+
                 get statusOptions() {
                     const allKeys = Object.keys(this.statuses);
                     // Supervisors/Admins (who can edit due dates) see all statuses
@@ -811,6 +879,10 @@
                     // but cannot select them from the dropdown.
                     const allowedForEmployees = ['completed', 'wip', 'not_started'];
                     return allKeys.filter(status => allowedForEmployees.includes(status));
+                },
+
+                get filterStatusOptions() {
+                    return Object.keys(this.statuses);
                 },
 
                 async saveAndClose() {
@@ -969,20 +1041,23 @@
                     }
                 },
 
-                tasksByStage(stage) {
-                    const priorityOrder = { high: 0, medium: 1, low: 2, free: 3 }; // Keep priorityOrder for sorting later
-                    return this.filteredTasks()
-                        .filter(t => t.stage === stage)
-                        .sort((a, b) => (priorityOrder[a.priority] ?? 4) - (priorityOrder[b.priority] ?? 4));
+                applyStatusFilters() {
+                    this.appliedStatuses = [...this.filterStatuses];
+                    this.updateUrlParam('statuses', this.appliedStatuses);
+                    this.recomputeCounts();
                 },
 
-                filteredTasks() {
+                tasksByStage(stage) {
+                    return this.filteredTasks.filter(t => t.stage === stage);
+                },
+
+                get filteredTasks() {
                     let list = this.tasks;
                     if (this.selectedStage) {
                         list = list.filter(t => t.stage === this.selectedStage);
                     }
-                    if (this.filterStatuses && this.filterStatuses.length > 0) {
-                        list = list.filter(t => this.filterStatuses.includes(t.status));
+                    if (this.appliedStatuses && this.appliedStatuses.length > 0) {
+                        list = list.filter(t => this.appliedStatuses.includes(String(t.status)));
                     }
                     return list;
                 },

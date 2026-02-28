@@ -6,7 +6,7 @@
         // $summary and $requests array are passed from controller
     @endphp
 
-    <div  class="flex h-screen overflow-hidden bg-[#F8F9FB] font-sans">
+    <div class="flex h-screen overflow-hidden bg-[#F8F9FB] font-sans">
 
         {{-- Sidebar Component --}}
         <x-sidebar :role="$role" />
@@ -177,10 +177,9 @@
                                                         <tr class="hover:bg-slate-50/50 transition-colors">
                                                             <td class="px-3 py-3 whitespace-nowrap">
                                                                 <div class="flex items-center">
-                                                                    <div
-                                                                        class="flex-shrink-0 h-9 w-9 bg-slate-100 rounded-full flex items-center justify-center text-slate-500 text-xs font-bold border border-slate-200">
-                                                                        {{ substr($request->user->name, 0, 2) }}
-                                                                    </div>
+                                                                    <img src="{{ $request->user->profile_image_url }}"
+                                                                        class="flex-shrink-0 h-9 w-9 rounded-full object-cover aspect-square ring-2 ring-white shadow-sm"
+                                                                        alt="{{ $request->user->name }}">
                                                                     <div class="ml-3">
                                                                         <div class="text-sm font-medium text-slate-900">{{ $request->user->name }}
                                                                         </div>
@@ -213,7 +212,7 @@
                                                             <td class="px-3 py-3 whitespace-nowrap text-center">
                                                                 <span
                                                                     class="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium
-                                                                                                                                                        {{ $request->status === 'approved' ? 'bg-green-100 text-green-600' :
+                                                                                                                                                                                    {{ $request->status === 'approved' ? 'bg-green-100 text-green-600' :
                                     ($request->status === 'rejected' ? 'bg-red-100 text-red-600' : 'bg-yellow-50 text-yellow-700') }}">
                                                                     {{ ucfirst($request->status) }}
                                                                 </span>

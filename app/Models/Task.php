@@ -330,4 +330,19 @@ class Task extends Model
     {
         return $this->logs()->whereIn('to_status', ['correction', 'revision'])->count();
     }
+
+    /**
+     * Calculate employee response time (Task Creation -> First WIP/Started).
+     * Returns duration in seconds.
+     */
+    public function getEmployeeResponseTimeInSeconds(): ?int
+    {
+        $created = $this->logs()->where('action', 'created')->oldest()->first();
+        $started = $this->logs()->where('to_status', 'wip')->oldest()->first();
+
+        if ($created && $started) {
+            return $created->created_at->diffInSeconds($started->created_at);
+        }
+        return null;
+    }
 }
