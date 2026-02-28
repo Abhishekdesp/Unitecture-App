@@ -138,4 +138,17 @@ class User extends Authenticatable
         // Not Supervisor, Admin, or Super Admin
         return !in_array((int) $this->role_id, [1, 2, 3]);
     }
+
+    public function getProfileImageUrlAttribute()
+    {
+        if (!$this->profile_image) {
+            return 'https://ui-avatars.com/api/?name=' . urlencode($this->full_name ?? $this->name ?? 'User') . '&background=6366f1&color=fff&size=64';
+        }
+
+        if (filter_var($this->profile_image, FILTER_VALIDATE_URL)) {
+            return $this->profile_image;
+        }
+
+        return asset('storage/' . $this->profile_image);
+    }
 }
