@@ -165,6 +165,64 @@
                             </div>
                         @endif
 
+                        {{-- Update Leave Balance (Admin/Super Admin Only) --}}
+                        @if(Auth::user()->isAdmin() || Auth::user()->isSuperAdmin())
+                        <div class="bg-white rounded-2xl shadow-[0_4px_20px_-2px_rgba(0,0,0,0.05)] border border-slate-50 p-6">
+                            <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Update Leave Balance
+                            </h3>
+                            <p class="text-slate-500 text-sm mb-4">Update employee leave balances manually. Cap: 0-25 days</p>
+                            
+                            @if($employees->count() > 0)
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead>
+                                        <tr class="border-b border-slate-200">
+                                            <th class="text-left py-3 px-4 font-semibold text-slate-700">Employee Name</th>
+                                            <th class="text-left py-3 px-4 font-semibold text-slate-700">Current Balance</th>
+                                            <th class="text-left py-3 px-4 font-semibold text-slate-700">New Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @forelse($employees as $emp)
+                                        <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
+                                            <td class="py-3 px-4 font-medium text-slate-800">{{ $emp->full_name ?? $emp->name }}</td>
+                                            <td class="py-3 px-4">
+                                                <span class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-blue-100 text-blue-800 font-semibold text-sm">
+                                                    {{ number_format($emp->leave_balance, 2) }} days
+                                                </span>
+                                            </td>
+                                            <td class="py-3 px-4">
+                                                <form method="POST" action="{{ route('settings.updateLeaveBalance') }}" class="flex items-center gap-2">
+                                                    @csrf
+                                                    <input type="hidden" name="employee_id" value="{{ $emp->id }}">
+                                                    <input type="number" name="new_balance" step="0.25" min="0" max="25" 
+                                                        value="{{ $emp->leave_balance }}"
+                                                        class="w-24 px-3 py-2 rounded-lg border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 text-sm"
+                                                        placeholder="0-25">
+                                                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors">
+                                                        Update
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                        @empty
+                                        <tr>
+                                            <td colspan="4" class="py-8 text-center text-slate-500">No employees found</td>
+                                        </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
+                            </div>
+                            @else
+                            <p class="text-slate-500 py-4">No employees to manage</p>
+                            @endif
+                        </div>
+                        @endif
+
                         {{-- Password Settings --}}
                         <div
                             class="bg-white rounded-2xl shadow-[0_4px_20px_-2px_rgba(0,0,0,0.05)] border border-slate-50 p-6">

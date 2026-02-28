@@ -88,6 +88,7 @@ Route::middleware('auth')->group(function () {
     // Settings
     Route::get('/settings', [App\Http\Controllers\SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings/password', [App\Http\Controllers\SettingsController::class, 'updatePassword'])->name('settings.updatePassword');
+    Route::post('/settings/update-leave-balance', [App\Http\Controllers\SettingsController::class, 'updateLeaveBalance'])->name('settings.updateLeaveBalance');
 
     // Calendar
     Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');

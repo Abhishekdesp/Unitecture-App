@@ -50,34 +50,17 @@
 
                     {{-- Stats Cards --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 max-w-4xl">
-                        {{-- Available Balance Card --}}
+                        {{-- Current Balance Card --}}
                         <div style="background-color: #2563EB;" class="rounded-lg p-5 shadow-md">
-                            <div class="flex items-center justify-between mb-3">
-                                <div>
-                                    <p style="color: #FFFFFF;" class="text-xs font-bold mb-2 uppercase tracking-wider">
-                                        Available Balance</p>
-                                    <p style="color: #FFFFFF;" class="text-3xl font-bold">
-                                        {{ number_format($earnedLeaves - $usedLeaves, 1) }}</p>
-                                </div>
-                                <div style="background-color: rgba(255,255,255,0.3);"
-                                    class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0">
-                                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                    </svg>
-                                </div>
+                            <div class="mb-4">
+                                <p style="color: rgba(255,255,255,0.8);" class="text-xs font-semibold uppercase tracking-wider mb-2">Remaining</p>
+                                <p style="color: #FFFFFF;" class="text-4xl font-bold">{{ number_format($earnedLeaves, 2) }}</p>
+                                <p style="color: rgba(255,255,255,0.7);" class="text-sm">days</p>
                             </div>
-                            <div class="flex items-center justify-between gap-4 pt-3 border-t border-white/20">
-                                <div>
-                                    <p style="color: rgba(255,255,255,0.7);" class="text-xs">Earned</p>
-                                    <p style="color: #FFFFFF;" class="text-sm font-semibold">
-                                        {{ number_format($earnedLeaves, 1) }}</p>
-                                </div>
-                                <div>
-                                    <p style="color: rgba(255,255,255,0.7);" class="text-xs">Used</p>
-                                    <p style="color: #FFFFFF;" class="text-sm font-semibold">
-                                        {{ number_format($usedLeaves, 1) }}</p>
-                                </div>
+                            <div style="border-top: 1px solid rgba(255,255,255,0.2);" class="pt-4">
+                                <p style="color: rgba(255,255,255,0.8);" class="text-xs font-semibold uppercase tracking-wider mb-2">Used</p>
+                                <p style="color: #FFFFFF;" class="text-2xl font-bold">{{ number_format($usedLeaves, 2) }}</p>
+                                <p style="color: rgba(255,255,255,0.7);" class="text-sm">days</p>
                             </div>
                         </div>
 
