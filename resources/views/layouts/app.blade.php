@@ -45,6 +45,13 @@
                 transform: rotate(360deg);
             }
         }
+
+        /* Ensure all rounded images are perfect circles */
+        img.rounded-full {
+            aspect-ratio: 1 / 1 !important;
+            object-fit: cover !important;
+            flex-shrink: 0 !important;
+        }
     </style>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -87,7 +94,7 @@
     <!-- Scripts -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    
+
     <!-- Responsive Meta and Styles -->
     <style>
         /* Mobile Responsive Utilities */
@@ -99,7 +106,7 @@
                 z-index: 40;
                 transition: opacity 0.3s ease;
             }
-            
+
             .mobile-sidebar {
                 position: fixed;
                 top: 0;
@@ -110,32 +117,32 @@
                 transform: translateX(-100%);
                 transition: transform 0.3s ease;
             }
-            
+
             .mobile-sidebar.open {
                 transform: translateX(0);
             }
-            
+
             /* Hide desktop sidebar on mobile */
             .desktop-sidebar {
                 display: none;
             }
-            
+
             /* Responsive table styles */
             .responsive-table-wrapper {
                 overflow-x: auto;
                 -webkit-overflow-scrolling: touch;
             }
-            
+
             .responsive-table {
                 min-width: 600px;
             }
         }
-        
+
         @media (min-width: 769px) {
             .mobile-menu-btn {
                 display: none;
             }
-            
+
             .mobile-sidebar {
                 position: relative;
                 transform: none;
