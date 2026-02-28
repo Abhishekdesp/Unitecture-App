@@ -96,6 +96,8 @@ class CalendarController extends Controller
         $showLeaves = empty($eventTypes) || in_array('leave', $eventTypes);
         $showTasks = empty($eventTypes) || in_array('task', $eventTypes);
         $showAttendance = empty($eventTypes) || in_array('attendance', $eventTypes);
+        $showHolidays = empty($eventTypes) || in_array('holiday', $eventTypes);
+        $showNotes = empty($eventTypes) || in_array('note', $eventTypes);
 
         $events = [];
 
@@ -128,21 +130,23 @@ class CalendarController extends Controller
             }
         }
 
-        // Holidays (company-wide all-day) - always show
-        $holidays = Holiday::whereBetween('date', [$startDate, $endDate])->get();
+        // Holidays (company-wide all-day)
+        if ($showHolidays) {
+            $holidays = Holiday::whereBetween('date', [$startDate, $endDate])->get();
 
-        foreach ($holidays as $holiday) {
-            $events[] = [
-                'id' => 'holiday-' . $holiday->id,
-                'title' => $holiday->name,
-                'start' => $holiday->date?->toDateString(),
-                'allDay' => true,
-                'color' => '#22c55e', // green
-                'type' => 'holiday',
-                'extendedProps' => [
-                    'description' => $holiday->description,
-                ],
-            ];
+            foreach ($holidays as $holiday) {
+                $events[] = [
+                    'id' => 'holiday-' . $holiday->id,
+                    'title' => $holiday->name,
+                    'start' => $holiday->date?->toDateString(),
+                    'allDay' => true,
+                    'color' => '#22c55e', // green
+                    'type' => 'holiday',
+                    'extendedProps' => [
+                        'description' => $holiday->description,
+                    ],
+                ];
+            }
         }
 
         // Tasks (date range with optional time, only for assignees)
@@ -198,26 +202,27 @@ class CalendarController extends Controller
         }
 
         // Calendar Notes (Onsite Visits)
-        // Show calendar notes for visible users (single day events)
-        $notes = \App\Models\CalendarNote::with('user')
-            ->whereIn('user_id', $visibleUserIds)
-            ->whereBetween('date', [$startDate->toDateString(), $endDate->toDateString()])
-            ->get();
+        if ($showNotes) {
+            $notes = \App\Models\CalendarNote::with('user')
+                ->whereIn('user_id', $visibleUserIds)
+                ->whereBetween('date', [$startDate->toDateString(), $endDate->toDateString()])
+                ->get();
 
-        foreach ($notes as $note) {
-            $events[] = [
-                'id' => 'note-' . $note->id,
-                'title' => ($note->user->name ?? 'User') . ' - ' . $note->note,
-                'start' => $note->date->toDateString(),
-                'allDay' => true,
-                'color' => '#8b5cf6', // purple
-                'type' => 'note',
-                'extendedProps' => [
-                    'note' => $note->note,
-                    'user' => $note->user->name ?? null,
-                    'editable' => $note->user_id === $authUser->id,
-                ],
-            ];
+            foreach ($notes as $note) {
+                $events[] = [
+                    'id' => 'note-' . $note->id,
+                    'title' => ($note->user->name ?? 'User') . ' - ' . $note->note,
+                    'start' => $note->date->toDateString(),
+                    'allDay' => true,
+                    'color' => '#8b5cf6', // purple
+                    'type' => 'note',
+                    'extendedProps' => [
+                        'note' => $note->note,
+                        'user' => $note->user->name ?? null,
+                        'editable' => $note->user_id === $authUser->id,
+                    ],
+                ];
+            }
         }
 
         return response()->json([

@@ -340,9 +340,9 @@
     </div>
 
     {{-- User Profile --}}
-    <div class="p-4 border-t border-slate-700/50">
-        <div class="flex items-center justify-between" :class="!sidebarOpen ? 'justify-center' : ''">
-            <div class="flex items-center min-w-0">
+    <div class="p-4 border-t border-slate-700/50" x-data="{ profileOpen: false }">
+        <div class="flex items-center" :class="(!sidebarOpen && !profileOpen) ? 'justify-center' : 'justify-between'">
+            <button type="button" @click="profileOpen = !profileOpen" class="flex items-center min-w-0 text-left">
                 <div
                     class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-600 ring-2 ring-slate-700 text-white font-bold text-xs shrink-0">
                     {{ substr(Auth::user()->name ?? 'SM', 0, 2) }}
@@ -351,10 +351,10 @@
                     <p class="text-sm font-medium text-white truncate">{{ Auth::user()->name ?? 'User' }}</p>
                     <p class="text-xs text-slate-400 truncate">{{ $role === 'superadmin' ? 'Super Admin' : ucfirst($role ?? 'Role') }}</p>
                 </div>
-            </div>
+            </button>
 
             {{-- Logout Button --}}
-            <a href="{{ route('logout') }}" x-show="sidebarOpen" x-transition
+            <a href="{{ route('logout') }}" x-show="profileOpen" x-transition
                 @click="localStorage.removeItem('sidebar_tasks_open'); localStorage.removeItem('sidebar_attendance_open'); localStorage.removeItem('sidebar_approvals_open'); localStorage.removeItem('sidebar_settings_open');"
                 class="text-slate-400 hover:text-white p-1.5 rounded-md hover:bg-slate-800 transition-colors ml-2"
                 title="Logout">

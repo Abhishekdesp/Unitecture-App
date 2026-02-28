@@ -49,7 +49,7 @@
                     </div>
 
                     {{-- Stats Cards --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 max-w-4xl">
                         {{-- Available Balance Card --}}
                         <div style="background-color: #2563EB;" class="rounded-lg p-5 shadow-md">
                             <div class="flex items-center justify-between mb-3">

@@ -4,10 +4,7 @@
     <script>
         window.__calendarAllUserIds = @json($users->pluck('id')->values());
     </script>
-    <div class="flex h-screen bg-gray-50 overflow-hidden" x-data="Object.assign(
-        { sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false },
-        calendarFilterData
-    )">
+    <div class="flex h-screen bg-gray-50 overflow-hidden" x-data="calendarFilterData()">
         <x-sidebar :role="Auth::user()->isAdmin() ? 'admin' : (Auth::user()->isSupervisor() ? 'supervisor' : 'employee')" />
 
         <div class="flex-1 flex flex-col overflow-hidden transition-all duration-300">
@@ -146,6 +143,28 @@
                                     <span class="text-sm font-medium text-slate-700">Attendance</span>
                                 </div>
                             </label>
+                            <label class="flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-50 border border-slate-200"
+                                :class="{ 'bg-blue-50 border-blue-300': eventTypes.includes('holiday') }">
+                                <input type="checkbox"
+                                    :checked="eventTypes.includes('holiday')"
+                                    @change="eventTypes.includes('holiday') ? eventTypes = eventTypes.filter(t => t !== 'holiday') : eventTypes.push('holiday')"
+                                    class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-slate-300 rounded">
+                                <div class="flex items-center gap-2 flex-1">
+                                    <span class="w-3 h-3 rounded-full bg-[#22c55e]"></span>
+                                    <span class="text-sm font-medium text-slate-700">Holiday</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors hover:bg-slate-50 border border-slate-200"
+                                :class="{ 'bg-blue-50 border-blue-300': eventTypes.includes('note') }">
+                                <input type="checkbox"
+                                    :checked="eventTypes.includes('note')"
+                                    @change="eventTypes.includes('note') ? eventTypes = eventTypes.filter(t => t !== 'note') : eventTypes.push('note')"
+                                    class="w-4 h-4 text-blue-600 focus:ring-blue-500 border-slate-300 rounded">
+                                <div class="flex items-center gap-2 flex-1">
+                                    <span class="w-3 h-3 rounded-full bg-[#8b5cf6]"></span>
+                                    <span class="text-sm font-medium text-slate-700">Onsite Visit</span>
+                                </div>
+                            </label>
                         </div>
                         <p class="text-xs text-slate-400 mt-1.5">Select one or more event types</p>
                     </div>
@@ -245,7 +264,7 @@
     <script>
         // Global filter state used by calendar events fetch (set before first render)
         window.calendarFilterState = {
-            eventTypes: ['task', 'leave', 'attendance'],
+            eventTypes: ['task', 'leave', 'attendance', 'holiday', 'note'],
             userIds: []
         };
 
@@ -253,14 +272,15 @@
             Alpine.data('calendarFilterData', () => {
                 const allUserIds = (window.__calendarAllUserIds || []).map(String);
                 return {
-                    sidebarOpen: true,
+                    sidebarOpen: window.innerWidth >= 769,
+                    mobileMenuOpen: false,
                     showFilterModal: false,
-                    eventTypes: ['task', 'leave', 'attendance'],
+                    eventTypes: ['task', 'leave', 'attendance', 'holiday', 'note'],
                     selectedUserIds: [],
                     allUserIds: allUserIds,
                     openFilterModal() {
                         if (window.calendarFilterState) {
-                            this.eventTypes = [...(window.calendarFilterState.eventTypes || ['task', 'leave', 'attendance'])];
+                            this.eventTypes = [...(window.calendarFilterState.eventTypes || ['task', 'leave', 'attendance', 'holiday', 'note'])];
                             this.selectedUserIds = [...(window.calendarFilterState.userIds || [])];
                         }
                         this.showFilterModal = true;
@@ -276,13 +296,13 @@
                         if (!window.calendarFilterState) return false;
                         const types = window.calendarFilterState.eventTypes || [];
                         const userIds = window.calendarFilterState.userIds || [];
-                        return userIds.length > 0 || (types.length > 0 && types.length < 3);
+                        return userIds.length > 0 || (types.length > 0 && types.length < 5);
                     },
                     filterSummary() {
                         if (!window.calendarFilterState) return '';
                         const t = (window.calendarFilterState.eventTypes || []).length;
                         const u = (window.calendarFilterState.userIds || []).length;
-                        const typeStr = t === 3 ? 'All types' : t + ' type(s)';
+                        const typeStr = t === 5 ? 'All types' : t + ' type(s)';
                         const userStr = u === 0 ? 'All employees' : u + ' employee(s)';
                         return typeStr + ' · ' + userStr;
                     }
@@ -325,7 +345,7 @@
 
                     const state = window.calendarFilterState || {};
                     const userIds = state.userIds || [];
-                    const eventTypes = state.eventTypes || ['task', 'leave', 'attendance'];
+                    const eventTypes = state.eventTypes || ['task', 'leave', 'attendance', 'holiday', 'note'];
 
                     if (userIds.length > 0) {
                         userIds.forEach(id => params.append('user_ids[]', id));
