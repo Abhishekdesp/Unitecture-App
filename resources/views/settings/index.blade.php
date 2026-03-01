@@ -21,6 +21,18 @@
                         </a>
                     </div>
 
+                    {{-- Success Message --}}
+                    @if(session('success'))
+                        <div class="max-w-4xl mx-auto mb-6">
+                            <div class="p-4 rounded-lg bg-green-50 border border-green-200 text-green-700 flex items-center gap-3">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                {{ session('success') }}
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="max-w-4xl mx-auto space-y-6">
 
 
@@ -232,4 +244,13 @@
             </form>
         </div>
     </div>
+
+    @push('scripts')
+    <script>
+        // Keep modal open if there are validation errors
+        @if($errors->has('new_password') || $errors->has('new_password_confirmation'))
+            document.getElementById('changePasswordModal').classList.remove('hidden');
+        @endif
+    </script>
+    @endpush
 @endsection
