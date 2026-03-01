@@ -4688,3 +4688,8 @@ Traceback (most recent call last):
     import schedule
 ModuleNotFoundError: No module named 'schedule'
 [01-03-2026 17:33:52.04] Bridge crashed or stopped. Restarting in 5 seconds... 
+Traceback (most recent call last):
+  File "bridge.py", line 6, in <module>
+    import schedule
+ModuleNotFoundError: No module named 'schedule'
+[01-03-2026 17:34:33.00] Bridge crashed or stopped. Restarting in 5 seconds... 
