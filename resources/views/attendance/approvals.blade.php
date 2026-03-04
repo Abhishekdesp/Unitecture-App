@@ -6,27 +6,16 @@
         // $summary and $requests array are passed from controller
     @endphp
 
-    <div class="flex h-screen bg-[#F8F9FB] overflow-hidden"
-        x-data="{ sidebarOpen: window.innerWidth >= 1024, mobileMenuOpen: false }">
+    <div class="flex h-screen overflow-hidden bg-[#F8F9FB] font-sans">
+
+        {{-- Sidebar Component --}}
         <x-sidebar :role="$role" />
 
-        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
-            {{-- Mobile Header --}}
-            <div
-                class="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
-                <button @click="mobileMenuOpen = true"
-                    class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16">
-                        </path>
-                    </svg>
-                </button>
-                <h1 class="text-base font-bold text-slate-800">Attendance Approvals</h1>
-                <div class="w-10"></div>
-            </div>
-
-            {{-- Top Header - Desktop --}}
-            <div class="hidden lg:flex items-center justify-between px-8 py-6 bg-white shrink-0">
+        {{-- Main Content --}}
+        <main class="flex-1 flex flex-col h-full overflow-hidden relative z-0">
+            {{-- Top Header --}}
+            {{-- Top Header --}}
+            <div class="flex items-center justify-between px-8 py-6 bg-white shrink-0">
                 <div class="flex items-center gap-4">
                     <button onclick="history.back()"
                         class="text-slate-400 hover:text-slate-600 transition-colors p-1 rounded-full hover:bg-slate-100">
@@ -223,7 +212,7 @@
                                                             <td class="px-3 py-3 whitespace-nowrap text-center">
                                                                 <span
                                                                     class="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium
-                                                                                                                                                                                                                                            {{ $request->status === 'approved' ? 'bg-green-100 text-green-600' :
+                                                                                                                                                                                    {{ $request->status === 'approved' ? 'bg-green-100 text-green-600' :
                                     ($request->status === 'rejected' ? 'bg-red-100 text-red-600' : 'bg-yellow-50 text-yellow-700') }}">
                                                                     {{ ucfirst($request->status) }}
                                                                 </span>
@@ -287,6 +276,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+    </div>
+    </main>
     </div>
 @endsection
