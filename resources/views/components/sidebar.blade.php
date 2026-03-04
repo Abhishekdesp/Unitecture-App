@@ -18,24 +18,24 @@
     x-transition:enter="transition-opacity ease-linear duration-300" x-transition:enter-start="opacity-0"
     x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-linear duration-300"
     x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-    class="fixed inset-0 bg-black/30 z-40 md:hidden"></div>
+    class="fixed inset-0 bg-black/30 z-40 lg:hidden"></div>
 
 <!-- Sidebar - Responsive -->
 <aside :class="[
         'shrink-0 h-full bg-[#0B1221] text-white flex flex-col shadow-2xl overflow-hidden',
-        'fixed md:relative inset-y-0 left-0 z-50',
+        'fixed lg:relative inset-y-0 left-0 z-50',
         'transition-all duration-300 ease-in-out',
-        mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
-        sidebarOpen ? 'w-64' : 'w-20'
+        mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
+        (sidebarOpen || mobileMenuOpen) ? 'w-64' : 'w-20'
     ]">
     {{-- Sidebar Header --}}
     <div class="flex items-center justify-between h-16 px-6 border-b border-slate-700/50 shrink-0">
-        <span x-show="sidebarOpen" x-transition
+        <span x-show="sidebarOpen || mobileMenuOpen" x-transition
             class="text-lg font-semibold tracking-wide whitespace-nowrap">{{ 'MenuBar' }}</span>
 
         {{-- Toggle Button - Desktop only --}}
         <button @click="sidebarOpen = !sidebarOpen"
-            class="hidden md:block text-slate-400 hover:text-white focus:outline-none ml-auto p-1 rounded-md hover:bg-slate-800 transition-colors">
+            class="hidden lg:block text-slate-400 hover:text-white focus:outline-none ml-auto p-1 rounded-md hover:bg-slate-800 transition-colors">
             <svg x-show="sidebarOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7">
                 </path>
@@ -48,7 +48,7 @@
 
         {{-- Close Button - Mobile only --}}
         <button @click="mobileMenuOpen = false"
-            class="md:hidden text-slate-400 hover:text-white focus:outline-none ml-auto p-1 rounded-md hover:bg-slate-800 transition-colors">
+            class="lg:hidden text-slate-400 hover:text-white focus:outline-none ml-auto p-1 rounded-md hover:bg-slate-800 transition-colors">
             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
                 </path>
@@ -62,17 +62,19 @@
             {{-- Dashboard --}}
             <a href="{{ route('dashboard') }}"
                 class="flex items-center px-3 py-2 text-sm font-medium text-slate-300 rounded-md hover:bg-slate-800 hover:text-white group transition-colors relative"
-                :class="!sidebarOpen ? 'justify-center' : ''">
+                :class="!(sidebarOpen || mobileMenuOpen) ? 'justify-center' : ''">
                 <svg class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors flex-shrink-0"
-                    :class="sidebarOpen ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    :class="(sidebarOpen || mobileMenuOpen) ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z">
                     </path>
                 </svg>
-                <span x-show="sidebarOpen" x-transition class="truncate whitespace-nowrap">{{ 'Dashboard' }}</span>
+                <span x-show="sidebarOpen || mobileMenuOpen" x-transition
+                    class="truncate whitespace-nowrap">{{ 'Dashboard' }}</span>
 
                 {{-- Tooltip for collapsed state --}}
-                <div x-show="!sidebarOpen"
+                <div x-show="!(sidebarOpen || mobileMenuOpen)"
                     class="absolute left-full ml-2 bg-slate-900 text-white text-xs px-2 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 whitespace-nowrap pointer-events-none shadow-lg border border-slate-700 font-medium">
                     Dashboard</div>
             </a>
@@ -80,17 +82,19 @@
             {{-- Calendar --}}
             <a href="{{ route('calendar.index') }}"
                 class="flex items-center px-3 py-2 text-sm font-medium text-slate-300 rounded-md hover:bg-slate-800 hover:text-white group transition-colors relative {{ request()->routeIs('calendar.index') ? 'bg-slate-800 text-white' : '' }}"
-                :class="!sidebarOpen ? 'justify-center' : ''">
+                :class="!(sidebarOpen || mobileMenuOpen) ? 'justify-center' : ''">
                 <svg class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors flex-shrink-0"
-                    :class="sidebarOpen ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    :class="(sidebarOpen || mobileMenuOpen) ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
                     </path>
                 </svg>
-                <span x-show="sidebarOpen" x-transition class="truncate whitespace-nowrap">{{ 'Calendar' }}</span>
+                <span x-show="sidebarOpen || mobileMenuOpen" x-transition
+                    class="truncate whitespace-nowrap">{{ 'Calendar' }}</span>
 
                 {{-- Tooltip for collapsed state --}}
-                <div x-show="!sidebarOpen"
+                <div x-show="!(sidebarOpen || mobileMenuOpen)"
                     class="absolute left-full ml-2 bg-slate-900 text-white text-xs px-2 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 whitespace-nowrap pointer-events-none shadow-lg border border-slate-700 font-medium">
                     Calendar</div>
             </a>
@@ -98,15 +102,17 @@
             {{-- Team: single link to tasks (My Tasks / My Team Tasks toggle is on the tasks page) --}}
             <a href="{{ route('tasks.index') }}"
                 class="flex items-center px-3 py-2 text-sm font-medium text-slate-300 rounded-md hover:bg-slate-800 hover:text-white group transition-colors relative {{ request()->routeIs('tasks.index') ? 'bg-slate-800 text-white' : '' }}"
-                :class="!sidebarOpen ? 'justify-center' : ''">
+                :class="!(sidebarOpen || mobileMenuOpen) ? 'justify-center' : ''">
                 <svg class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors flex-shrink-0"
-                    :class="sidebarOpen ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    :class="(sidebarOpen || mobileMenuOpen) ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01">
                     </path>
                 </svg>
-                <span x-show="sidebarOpen" x-transition class="truncate whitespace-nowrap">{{ 'Tasks' }}</span>
-                <div x-show="!sidebarOpen"
+                <span x-show="sidebarOpen || mobileMenuOpen" x-transition
+                    class="truncate whitespace-nowrap">{{ 'Tasks' }}</span>
+                <div x-show="!(sidebarOpen || mobileMenuOpen)"
                     class="absolute left-full ml-2 bg-slate-900 text-white text-xs px-2 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 whitespace-nowrap pointer-events-none shadow-lg border border-slate-700 font-medium">
                     Tasks</div>
             </a>
@@ -114,17 +120,19 @@
             {{-- Leave - Direct link to My Leaves --}}
             <a href="{{ route('leaves.index') }}"
                 class="flex items-center px-3 py-2 text-sm font-medium text-slate-300 rounded-md hover:bg-slate-800 hover:text-white group transition-colors relative {{ request()->routeIs('leaves.index') ? 'bg-slate-800 text-white' : '' }}"
-                :class="!sidebarOpen ? 'justify-center' : ''">
+                :class="!(sidebarOpen || mobileMenuOpen) ? 'justify-center' : ''">
                 <svg class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors flex-shrink-0"
-                    :class="sidebarOpen ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    :class="(sidebarOpen || mobileMenuOpen) ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
                     </path>
                 </svg>
-                <span x-show="sidebarOpen" x-transition class="truncate whitespace-nowrap">{{ 'Leave' }}</span>
+                <span x-show="sidebarOpen || mobileMenuOpen" x-transition
+                    class="truncate whitespace-nowrap">{{ 'Leave' }}</span>
 
                 {{-- Tooltip for collapsed state --}}
-                <div x-show="!sidebarOpen"
+                <div x-show="!(sidebarOpen || mobileMenuOpen)"
                     class="absolute left-full ml-2 bg-slate-900 text-white text-xs px-2 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 whitespace-nowrap pointer-events-none shadow-lg border border-slate-700 font-medium">
                     Leave</div>
             </a>
@@ -134,33 +142,35 @@
                 open: localStorage.getItem('sidebar_attendance_open') === 'true', 
                 init() { this.$watch('open', val => localStorage.setItem('sidebar_attendance_open', val)) } 
             }" class="space-y-1">
-                <div @click="if (sidebarOpen) { if (open) { open = false } else { open = true; @if($role === 'admin' || $role === 'superadmin') window.location.href = '{{ route('admin.attendance.self') }}' @elseif($role === 'supervisor') window.location.href = '{{ route('supervisor.attendance.self') }}' @else window.location.href = '{{ route('employee.attendance') }}' @endif } } else { sidebarOpen = true; open = true; @if($role === 'admin' || $role === 'superadmin') window.location.href = '{{ route('admin.attendance.self') }}' @elseif($role === 'supervisor') window.location.href = '{{ route('supervisor.attendance.self') }}' @else window.location.href = '{{ route('employee.attendance') }}' @endif }"
+                <div @click="if (sidebarOpen || mobileMenuOpen) { if (open) { open = false } else { open = true; @if($role === 'admin' || $role === 'superadmin') window.location.href = '{{ route('admin.attendance.self') }}' @elseif($role === 'supervisor') window.location.href = '{{ route('supervisor.attendance.self') }}' @else window.location.href = '{{ route('employee.attendance') }}' @endif } } else { mobileMenuOpen = true; open = true; @if($role === 'admin' || $role === 'superadmin') window.location.href = '{{ route('admin.attendance.self') }}' @elseif($role === 'supervisor') window.location.href = '{{ route('supervisor.attendance.self') }}' @else window.location.href = '{{ route('employee.attendance') }}' @endif }"
                     class="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-slate-300 rounded-md hover:bg-slate-800 hover:text-white group transition-colors duration-200 cursor-pointer relative"
-                    :class="!sidebarOpen ? 'justify-center' : ''">
-                    <div class="flex items-center flex-1 min-w-0" :class="!sidebarOpen ? 'justify-center' : ''">
+                    :class="!(sidebarOpen || mobileMenuOpen) ? 'justify-center' : ''">
+                    <div class="flex items-center flex-1 min-w-0"
+                        :class="!(sidebarOpen || mobileMenuOpen) ? 'justify-center' : ''">
                         <svg class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors flex-shrink-0"
-                            :class="sidebarOpen ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            :class="(sidebarOpen || mobileMenuOpen) ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2">
                             </path>
                         </svg>
-                        <span x-show="sidebarOpen" x-transition
+                        <span x-show="sidebarOpen || mobileMenuOpen" x-transition
                             class="truncate whitespace-nowrap">{{ 'Attendance' }}</span>
                     </div>
-                    <svg x-show="sidebarOpen"
+                    <svg x-show="sidebarOpen || mobileMenuOpen"
                         class="w-4 h-4 text-slate-500 transition-transform duration-200 ml-auto flex-shrink-0"
                         :class="{'rotate-180': open}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                     </svg>
 
                     {{-- Tooltip for collapsed state --}}
-                    <div x-show="!sidebarOpen"
+                    <div x-show="!(sidebarOpen || mobileMenuOpen)"
                         class="absolute left-full ml-2 bg-slate-900 text-white text-xs px-2 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 whitespace-nowrap pointer-events-none shadow-lg border border-slate-700 font-medium">
                         Attendance</div>
                 </div>
 
                 {{-- Submenu - Role-based options --}}
-                <div x-show="open && sidebarOpen" x-transition class="pl-11 space-y-1">
+                <div x-show="open && (sidebarOpen || mobileMenuOpen)" x-transition class="pl-11 space-y-1">
                     @if($role === 'admin' || $role === 'superadmin')
                         <a href="{{ route('admin.attendance.all') }}"
                             class="block px-3 py-1.5 text-sm text-slate-400 rounded-md hover:text-white hover:bg-slate-800 transition-colors truncate {{ request()->routeIs('admin.attendance.all') ? 'text-blue-400 border-l-2 border-blue-500 -ml-[1px]' : '' }}">{{ 'Team Attendance' }}</a>
@@ -182,39 +192,41 @@
             {{-- Approvals --}}
             @if($role === 'admin' || $role === 'superadmin' || $role === 'supervisor')
                 <div x-data="{ 
-                        open: localStorage.getItem('sidebar_approvals_open') === 'true', 
-                        init() { this.$watch('open', val => localStorage.setItem('sidebar_approvals_open', val)) } 
-                    }" class="space-y-1">
-                    <div @click="sidebarOpen ? (open = !open) : (sidebarOpen = true)"
+                                open: localStorage.getItem('sidebar_approvals_open') === 'true', 
+                                init() { this.$watch('open', val => localStorage.setItem('sidebar_approvals_open', val)) } 
+                            }" class="space-y-1">
+                    <div @click="(sidebarOpen || mobileMenuOpen) ? (open = !open) : (mobileMenuOpen = true)"
                         class="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-slate-300 rounded-md hover:bg-slate-800 hover:text-white group transition-colors duration-200 cursor-pointer relative"
-                        :class="!sidebarOpen ? 'justify-center' : ''">
-                        <div class="flex items-center flex-1 min-w-0" :class="!sidebarOpen ? 'justify-center' : ''">
+                        :class="!(sidebarOpen || mobileMenuOpen) ? 'justify-center' : ''">
+                        <div class="flex items-center flex-1 min-w-0"
+                            :class="!(sidebarOpen || mobileMenuOpen) ? 'justify-center' : ''">
                             <svg class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors flex-shrink-0"
-                                :class="sidebarOpen ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                :class="(sidebarOpen || mobileMenuOpen) ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                             </svg>
-                            <span x-show="sidebarOpen" x-transition
+                            <span x-show="sidebarOpen || mobileMenuOpen" x-transition
                                 class="truncate whitespace-nowrap">{{ 'Approvals' }}</span>
                             @if($pendingAttendanceCount > 0)
-                                <span x-show="sidebarOpen" x-transition
+                                <span x-show="sidebarOpen || mobileMenuOpen" x-transition
                                     class="ml-auto mr-1 w-2 h-2 rounded-full bg-red-500"></span>
                             @endif
                         </div>
-                        <svg x-show="sidebarOpen"
+                        <svg x-show="sidebarOpen || mobileMenuOpen"
                             class="w-4 h-4 text-slate-500 transition-transform duration-200 ml-auto flex-shrink-0"
                             :class="{'rotate-180': open}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                         </svg>
 
                         {{-- Tooltip for collapsed state --}}
-                        <div x-show="!sidebarOpen"
+                        <div x-show="!(sidebarOpen || mobileMenuOpen)"
                             class="absolute left-full ml-2 bg-slate-900 text-white text-xs px-2 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 whitespace-nowrap pointer-events-none shadow-lg border border-slate-700 font-medium">
                             Approvals</div>
                     </div>
 
                     {{-- Submenu - Only show when sidebar is open AND menu is expanded --}}
-                    <div x-show="open && sidebarOpen" x-transition class="pl-11 space-y-1">
+                    <div x-show="open && (sidebarOpen || mobileMenuOpen)" x-transition class="pl-11 space-y-1">
                         @if($role === 'admin' || $role === 'superadmin')
                             <a href="{{ route('admin.attendance.approvals') }}"
                                 class="flex items-center justify-between px-3 py-1.5 text-sm rounded-md hover:text-white hover:bg-slate-800 transition-colors {{ request()->routeIs('admin.attendance.approvals') ? 'text-white bg-slate-800' : 'text-slate-400' }}">
@@ -248,17 +260,19 @@
             @if($role === 'supervisor')
                 <a href="{{ route('team.index') }}"
                     class="flex items-center px-3 py-2 text-sm font-medium text-slate-300 rounded-md hover:bg-slate-800 hover:text-white group transition-colors relative {{ request()->routeIs('team.index') ? 'bg-slate-800 text-white' : '' }}"
-                    :class="!sidebarOpen ? 'justify-center' : ''">
+                    :class="!(sidebarOpen || mobileMenuOpen) ? 'justify-center' : ''">
                     <svg class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors flex-shrink-0"
-                        :class="sidebarOpen ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        :class="(sidebarOpen || mobileMenuOpen) ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
                         </path>
                     </svg>
-                    <span x-show="sidebarOpen" x-transition class="truncate whitespace-nowrap">{{ 'My Team' }}</span>
+                    <span x-show="sidebarOpen || mobileMenuOpen" x-transition
+                        class="truncate whitespace-nowrap">{{ 'My Team' }}</span>
 
                     {{-- Tooltip for collapsed state --}}
-                    <div x-show="!sidebarOpen"
+                    <div x-show="!(sidebarOpen || mobileMenuOpen)"
                         class="absolute left-full ml-2 bg-slate-900 text-white text-xs px-2 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 whitespace-nowrap pointer-events-none shadow-lg border border-slate-700 font-medium">
                         My Team</div>
                 </a>
@@ -268,17 +282,19 @@
             @if($role === 'admin' || $role === 'superadmin')
                 <a href="{{ route('leaves.report') }}"
                     class="flex items-center px-3 py-2 text-sm font-medium text-slate-300 rounded-md hover:bg-slate-800 hover:text-white group transition-colors relative {{ request()->routeIs('leaves.report') ? 'bg-slate-800 text-white' : '' }}"
-                    :class="!sidebarOpen ? 'justify-center' : ''">
+                    :class="!(sidebarOpen || mobileMenuOpen) ? 'justify-center' : ''">
                     <svg class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors flex-shrink-0"
-                        :class="sidebarOpen ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        :class="(sidebarOpen || mobileMenuOpen) ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
                         </path>
                     </svg>
-                    <span x-show="sidebarOpen" x-transition class="truncate whitespace-nowrap">{{ 'Leave Report' }}</span>
+                    <span x-show="sidebarOpen || mobileMenuOpen" x-transition
+                        class="truncate whitespace-nowrap">{{ 'Leave Report' }}</span>
 
                     {{-- Tooltip for collapsed state --}}
-                    <div x-show="!sidebarOpen"
+                    <div x-show="!(sidebarOpen || mobileMenuOpen)"
                         class="absolute left-full ml-2 bg-slate-900 text-white text-xs px-2 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 whitespace-nowrap pointer-events-none shadow-lg border border-slate-700 font-medium">
                         Leave Report</div>
                 </a>
@@ -289,35 +305,37 @@
                 open: localStorage.getItem('sidebar_settings_open') === 'true', 
                 init() { this.$watch('open', val => localStorage.setItem('sidebar_settings_open', val)) } 
             }" class="space-y-1">
-                <div @click="sidebarOpen ? (open = !open) : (sidebarOpen = true)"
+                <div @click="(sidebarOpen || mobileMenuOpen) ? (open = !open) : (mobileMenuOpen = true)"
                     class="flex items-center justify-between w-full px-3 py-2 text-sm font-medium text-slate-300 rounded-md hover:bg-slate-800 hover:text-white group transition-colors duration-200 cursor-pointer relative"
-                    :class="!sidebarOpen ? 'justify-center' : ''">
-                    <div class="flex items-center flex-1 min-w-0" :class="!sidebarOpen ? 'justify-center' : ''">
+                    :class="!(sidebarOpen || mobileMenuOpen) ? 'justify-center' : ''">
+                    <div class="flex items-center flex-1 min-w-0"
+                        :class="!(sidebarOpen || mobileMenuOpen) ? 'justify-center' : ''">
                         <svg class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors flex-shrink-0"
-                            :class="sidebarOpen ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            :class="(sidebarOpen || mobileMenuOpen) ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
                             </path>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         </svg>
-                        <span x-show="sidebarOpen" x-transition
+                        <span x-show="sidebarOpen || mobileMenuOpen" x-transition
                             class="truncate whitespace-nowrap">{{ 'Settings' }}</span>
                     </div>
-                    <svg x-show="sidebarOpen"
+                    <svg x-show="sidebarOpen || mobileMenuOpen"
                         class="w-4 h-4 text-slate-500 transition-transform duration-200 ml-auto flex-shrink-0"
                         :class="{'rotate-180': open}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                     </svg>
 
                     {{-- Tooltip for collapsed state --}}
-                    <div x-show="!sidebarOpen"
+                    <div x-show="!(sidebarOpen || mobileMenuOpen)"
                         class="absolute left-full ml-2 bg-slate-900 text-white text-xs px-2 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 whitespace-nowrap pointer-events-none shadow-lg border border-slate-700 font-medium">
                         Settings</div>
                 </div>
 
                 {{-- Submenu --}}
-                <div x-show="open && sidebarOpen" x-transition class="pl-11 space-y-1">
+                <div x-show="open && (sidebarOpen || mobileMenuOpen)" x-transition class="pl-11 space-y-1">
                     @if($role === 'admin' || $role === 'superadmin' || $role === 'supervisor')
                         <a href="{{ route('projects.index') }}"
                             class="block px-3 py-1.5 text-sm rounded-md hover:text-white hover:bg-slate-800 transition-colors truncate {{ request()->routeIs('projects.index') ? 'text-blue-400 border-l-2 border-blue-500 -ml-[1px]' : 'text-slate-400' }}">{{ 'Projects' }}</a>
@@ -336,16 +354,18 @@
 
     {{-- User Profile --}}
     <div class="p-4 border-t border-slate-700/50" x-data="{ profileOpen: false }">
-        <div class="flex items-center" :class="(!sidebarOpen && !profileOpen) ? 'justify-center' : 'justify-between'">
+        <div class="flex items-center"
+            :class="(!(sidebarOpen || mobileMenuOpen) && !profileOpen) ? 'justify-center' : 'justify-between'">
             <button type="button" @click="profileOpen = !profileOpen" class="flex items-center min-w-0 text-left">
                 <div
                     class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-600 ring-2 ring-slate-700 text-white font-bold text-xs shrink-0">
                     {{ substr(Auth::user()->name ?? 'SM', 0, 2) }}
                 </div>
-                <div x-show="sidebarOpen" x-transition class="ml-3 overflow-hidden">
+                <div x-show="sidebarOpen || mobileMenuOpen" x-transition class="ml-3 overflow-hidden">
                     <p class="text-sm font-medium text-white truncate">{{ Auth::user()->name ?? 'User' }}</p>
                     <p class="text-xs text-slate-400 truncate">
-                        {{ $role === 'superadmin' ? 'Super Admin' : ucfirst($role ?? 'Role') }}</p>
+                        {{ $role === 'superadmin' ? 'Super Admin' : ucfirst($role ?? 'Role') }}
+                    </p>
                 </div>
             </button>
 

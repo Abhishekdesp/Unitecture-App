@@ -11,7 +11,7 @@
     @endphp
 
 
-    <div class="flex h-screen overflow-hidden bg-[#F8F9FB] font-sans" x-data="{ sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false }">
+    <div class="flex h-screen overflow-hidden bg-[#F8F9FB] font-sans" x-data="{ sidebarOpen: window.innerWidth >= 1024, mobileMenuOpen: false }">
 
         {{-- Sidebar --}}
         <x-sidebar :role="$role" />
@@ -19,7 +19,7 @@
         {{-- Main Content --}}
         <main class="flex-1 flex flex-col h-full overflow-hidden relative z-0">
             {{-- Mobile Header --}}
-            <div class="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+            <div class="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
                 <button @click="mobileMenuOpen = true" class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
@@ -30,7 +30,7 @@
             </div>
 
             {{-- Desktop Top Header --}}
-            <div class="hidden md:flex items-center justify-between px-6 sm:px-8 py-4 sm:py-6 bg-white shrink-0">
+            <div class="hidden lg:flex items-center justify-between px-6 sm:px-8 py-4 sm:py-6 bg-white shrink-0">
                 <div class="flex items-center gap-4">
                     <button onclick="history.back()"
                         class="text-slate-400 hover:text-slate-600 transition-colors p-1 rounded-full hover:bg-slate-100">

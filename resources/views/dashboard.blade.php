@@ -2,13 +2,13 @@
 
 @section('content')
     <div class="flex h-screen bg-gray-50 overflow-hidden"
-        x-data="{ sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false }">
+        x-data="{ sidebarOpen: window.innerWidth >= 1024, mobileMenuOpen: false }">
         <x-sidebar :role="Auth::user()->isSuperAdmin() ? 'superadmin' : (Auth::user()->isAdmin() ? 'admin' : (Auth::user()->isSupervisor() ? 'supervisor' : 'employee'))" />
 
         <div class="flex-1 flex flex-col overflow-hidden transition-all duration-300">
             <!-- Mobile Header with Menu Button -->
             <div
-                class="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+                class="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
                 <button @click="mobileMenuOpen = true"
                     class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">

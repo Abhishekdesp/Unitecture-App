@@ -2,13 +2,13 @@
 
 @section('content')
     <div class="flex h-screen bg-slate-50 overflow-hidden"
-        x-data="{ sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false }">
+        x-data="{ sidebarOpen: window.innerWidth >= 1024, mobileMenuOpen: false }">
         <x-sidebar :role="Auth::user()->isSuperAdmin() ? 'superadmin' : (Auth::user()->isAdmin() ? 'admin' : (Auth::user()->isSupervisor() ? 'supervisor' : 'employee'))" />
 
         <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
             {{-- Mobile Header --}}
             <div
-                class="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+                class="lg:hidden bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
                 <button @click="mobileMenuOpen = true"
                     class="p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -23,7 +23,7 @@
             <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
                 <div class="space-y-4 sm:space-y-6">
                     {{-- Desktop Header --}}
-                    <div class="hidden md:flex items-center justify-between">
+                    <div class="hidden lg:flex items-center justify-between">
                         <div class="flex items-center gap-4">
                             <button onclick="history.back()"
                                 class="text-slate-400 hover:text-slate-600 transition-colors p-1 rounded-full hover:bg-slate-100">

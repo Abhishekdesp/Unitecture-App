@@ -152,7 +152,7 @@
 </head>
 
 <body class="font-sans antialiased text-slate-800 bg-[#F8F9FB]">
-    <div id="app" class="relative" x-data="{ sidebarOpen: window.innerWidth >= 769, mobileMenuOpen: false }">
+    <div id="app" class="relative" x-data="{ sidebarOpen: window.innerWidth >= 1024, mobileMenuOpen: false }">
         @yield('content')
 
         <!-- Flash Messages / Alerts - LARGE BANNER STYLE -->
