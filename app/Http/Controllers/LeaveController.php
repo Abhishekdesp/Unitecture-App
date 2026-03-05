@@ -119,14 +119,14 @@ class LeaveController extends Controller
         $isUrgent = $leaveCategory === 'emergency';
         $urgentTag = $isUrgent ? '🚨 <b>URGENT</b> ' : '';
 
-        // NEW FLOW: Super Admin gets notified FIRST for all leaves (has direct authority)
-        // Send notifications based on requester role
+        // CORRECT NOTIFICATION FLOW
+        // Employee leaves: Supervisor → Admin (Super Admin can override anytime)
+        // Staff leaves: Super Admin only
         
         if ($user->isEmployee()) {
-            // Priority: Notify Super Admin FIRST (Direct Authority)
-            $superAdmins = User::where('role_id', 3)->whereNotNull('telegram_chat_id')->get();
-            foreach ($superAdmins as $superAdmin) {
-                $message = "{$urgentTag}<b>🔴 NEW LEAVE REQUEST - SUPER ADMIN APPROVAL REQUIRED</b>\n\n";
+            // PRIMARY: Notify Supervisor (First Approver)
+            if ($user->manager && $user->manager->telegram_chat_id) {
+                $message = "{$urgentTag}<b>🔴 NEW LEAVE REQUEST - ACTION REQUIRED</b>\n\n";
                 $message .= "Employee: {$user->name}\n";
                 $message .= "<b>Date Applied:</b> " . now()->format('Y-m-d H:i A') . "\n";
                 $message .= "<b>Leave Category:</b> " . ucfirst($leaveCategory) . "\n";
@@ -134,38 +134,39 @@ class LeaveController extends Controller
                 $message .= "<b>Duration:</b> {$days} day(s)\n";
                 $message .= "<b>Dates:</b> {$request->start_date} to {$request->end_date}\n";
                 $message .= "<b>Reason:</b> {$request->reason}\n\n";
-                $message .= "<b>ℹ️ You have DIRECT authority. Your approval/rejection is FINAL.</b>";
+                $message .= "<b>ℹ️ Please review and approve/reject this leave request.</b>";
                 
                 if ($isUrgent) {
                     $message .= "\n\n⚠️ <b>URGENT:</b> This is an emergency leave and needs immediate action!";
                 }
                 
-                $this->telegramService->sendMessage($superAdmin->telegram_chat_id, $message);
+                $this->telegramService->sendMessage($user->manager->telegram_chat_id, $message);
             }
 
-            // Secondary: Also notify Supervisor (for awareness - they can act if Super Admin doesn't)
-            if ($user->manager && $user->manager->telegram_chat_id) {
-                $supervisorMessage = "{$urgentTag}<b>Leave Request - Awaiting Super Admin</b>\n\n";
-                $supervisorMessage .= "Employee: {$user->name}\n";
-                $supervisorMessage .= "<b>Date Applied:</b> " . now()->format('Y-m-d H:i A') . "\n";
-                $supervisorMessage .= "<b>Leave Category:</b> " . ucfirst($leaveCategory) . "\n";
-                $supervisorMessage .= "<b>Leave Type:</b> " . ucfirst($leaveType) . "\n";
-                $supervisorMessage .= "<b>Duration:</b> {$days} day(s)\n";
-                $supervisorMessage .= "<b>Dates:</b> {$request->start_date} to {$request->end_date}\n";
-                $supervisorMessage .= "<b>Reason:</b> {$request->reason}\n\n";
-                $supervisorMessage .= "<b>ℹ️ Super Admin has priority. You can approve if SA doesn't act.</b>";
+            // SECONDARY: Notify Admin (For Awareness)
+            $admins = User::where('role_id', 2)->whereNotNull('telegram_chat_id')->get();
+            foreach ($admins as $admin) {
+                $adminMessage = "{$urgentTag}<b>📋 New Leave Request (For Awareness)</b>\n\n";
+                $adminMessage .= "Employee: {$user->name}\n";
+                $adminMessage .= "<b>Date Applied:</b> " . now()->format('Y-m-d H:i A') . "\n";
+                $adminMessage .= "<b>Leave Category:</b> " . ucfirst($leaveCategory) . "\n";
+                $adminMessage .= "<b>Leave Type:</b> " . ucfirst($leaveType) . "\n";
+                $adminMessage .= "<b>Duration:</b> {$days} day(s)\n";
+                $adminMessage .= "<b>Dates:</b> {$request->start_date} to {$request->end_date}\n";
+                $adminMessage .= "<b>Reason:</b> {$request->reason}\n\n";
+                $adminMessage .= "<b>ℹ️ Awaiting supervisor approval. You'll be notified for final approval.</b>";
                 
                 if ($isUrgent) {
-                    $supervisorMessage .= "\n⚠️ <b>URGENT</b> - Monitor for Super Admin action.";
+                    $adminMessage .= "\n⚠️ <b>URGENT</b>";
                 }
                 
-                $this->telegramService->sendMessage($user->manager->telegram_chat_id, $supervisorMessage);
+                $this->telegramService->sendMessage($admin->telegram_chat_id, $adminMessage);
             }
         } else {
-            // Supervisor/Admin/Super Admin: Notify only Super Admins
+            // Staff (Supervisor/Admin/Super Admin) leaves: Notify Super Admin only
             $superAdmins = User::where('role_id', 3)->whereNotNull('telegram_chat_id')->get();
             foreach ($superAdmins as $superAdmin) {
-                $message = "{$urgentTag}<b>🔴 LEAVE REQUEST FROM STAFF - SUPER ADMIN APPROVAL REQUIRED</b>\n\n";
+                $message = "{$urgentTag}<b>🔴 LEAVE REQUEST FROM STAFF - APPROVAL REQUIRED</b>\n\n";
                 $message .= "Requester: {$user->name}\n";
                 $message .= "<b>Role:</b> " . ($user->isSupervisor() ? 'Supervisor' : ($user->isAdmin() ? 'Admin' : 'Super Admin')) . "\n";
                 $message .= "<b>Date Applied:</b> " . now()->format('Y-m-d H:i A') . "\n";
@@ -174,7 +175,7 @@ class LeaveController extends Controller
                 $message .= "<b>Duration:</b> {$days} day(s)\n";
                 $message .= "<b>Dates:</b> {$request->start_date} to {$request->end_date}\n";
                 $message .= "<b>Reason:</b> {$request->reason}\n\n";
-                $message .= "<b>ℹ️ Your approval/rejection is FINAL.</b>";
+                $message .= "<b>ℹ️ Your approval/rejection is required.</b>";
                 
                 $this->telegramService->sendMessage($superAdmin->telegram_chat_id, $message);
             }
@@ -365,19 +366,21 @@ class LeaveController extends Controller
             return back()->withErrors(['error' => 'Cannot approve a rejected leave request. A rejected leave cannot be re-approved.']);
         }
 
-        // NEW APPROVAL FLOW: Super Admin has DIRECT AUTHORITY and can BYPASS supervisor
-        // Super Admin can approve/reject ANY leave and it's FINAL
-        // Supervisors can approve/reject only if Super Admin hasn't acted yet
+        // APPROVAL FLOW:
+        // Employee Leave: Employee → Supervisor → Admin (FINAL)
+        // Super Admin: Can override at ANY stage (ultimate authority)
         
         $requesterRoleId = $leave->requester_role_id ?? 0;
         $isEmployeeLeave = !in_array($requesterRoleId, [1, 2, 3]);
         $isStaffLeave = in_array($requesterRoleId, [1, 2, 3]);
         
-        // CASE 1: Super Admin (Has DIRECT AUTHORITY - FINAL DECISION)
+        // CASE 1: Super Admin (HIGHEST AUTHORITY - Can approve/reject at ANY stage)
         if ($user->isSuperAdmin()) {
+            // Super Admin can override at any status - their decision is FINAL
             if ($request->status === 'approved') {
                 $leave->update(['status' => 'approved', 'approved_by' => 'superadmin']);
-                // Deduct leave balance immediately
+                
+                // Deduct leave balance when approved
                 if ($leave->leave_type === 'paid') {
                     $leave->user->decrement('leave_balance', $leave->days);
                 }
@@ -405,26 +408,22 @@ class LeaveController extends Controller
                 $leave->update(['status' => 'rejected', 'rejected_by' => 'superadmin']);
             }
         }
-        // CASE 2: Supervisor (Can act ONLY if Super Admin hasn't acted yet - i.e., leave is still PENDING)
-        elseif ($user->isSupervisor()) {
-            // Can only approve subordinates
-            if ($leave->user->reporting_to != $user->id) {
-                abort(403, 'Unauthorized action.');
-            }
-            
-            // Check if Super Admin has already acted (status is no longer pending)
-            if ($leave->status !== 'pending') {
-                return back()->withErrors(['error' => 'This leave request has already been reviewed by Super Admin. Supervisor cannot override.']);
+        // CASE 2: Admin (FINAL APPROVER for employee leaves after supervisor)
+        elseif ($user->isAdmin()) {
+            // Admin can only approve leaves that are approved by supervisor
+            if ($leave->status !== 'approved_by_supervisor') {
+                return back()->withErrors(['error' => 'Admin can only approve leaves that have been approved by the supervisor first.']);
             }
             
             if ($request->status === 'approved') {
-                $leave->update(['status' => 'approved', 'approved_by' => 'supervisor']);
-                // Deduct leave balance
+                $leave->update(['status' => 'approved', 'approved_by' => 'admin']);
+                
+                // Deduct leave balance - Admin gives final approval
                 if ($leave->leave_type === 'paid') {
                     $leave->user->decrement('leave_balance', $leave->days);
                 }
 
-                // Sync with Attendance Table
+                // Sync with Attendance Table - Admin gives final approval
                 $currentDate = $leave->start_date->copy();
                 $endDate = $leave->end_date->copy();
 
@@ -444,12 +443,45 @@ class LeaveController extends Controller
                     $currentDate->addDay();
                 }
             } else {
-                $leave->update(['status' => 'rejected', 'rejected_by' => 'supervisor']);
+                $leave->update(['status' => 'rejected', 'rejected_by' => 'admin']);
             }
         }
-        // CASE 3: Admin (Cannot approve employee leaves in new system - Super Admin is now primary)
-        elseif ($user->isAdmin()) {
-            return back()->withErrors(['error' => 'Admin role cannot approve leaves. Only Super Admin has authority. Please escalate to Super Admin.']);
+        // CASE 3: Supervisor (First level approval for employees)
+        elseif ($user->isSupervisor()) {
+            // Can only approve subordinates
+            if ($leave->user->reporting_to != $user->id) {
+                abort(403, 'Unauthorized action.');
+            }
+            
+            // Supervisor can only act on pending leaves
+            if ($leave->status !== 'pending') {
+                return back()->withErrors(['error' => 'This leave has already been processed.']);
+            }
+            
+            if ($request->status === 'approved') {
+                // Supervisor approval is INTERMEDIATE - waiting for Admin final approval
+                $leave->update(['status' => 'approved_by_supervisor', 'approved_by' => 'supervisor']);
+                
+                // DO NOT deduct balance yet - wait for Admin approval
+                // DO NOT update attendance yet - wait for Admin approval
+                
+                // Notify Admin about supervisor approval
+                $admins = User::where('role_id', 2)->whereNotNull('telegram_chat_id')->get();
+                foreach ($admins as $admin) {
+                    $message = "<b>🔵 SUPERVISOR APPROVED - AWAITING YOUR APPROVAL</b>\n\n";
+                    $message .= "Employee: {$leave->user->name}\n";
+                    $message .= "Supervisor: {$user->name}\n";
+                    $message .= "<b>Leave Type:</b> " . ucfirst($leave->leave_type) . "\n";
+                    $message .= "<b>Duration:</b> {$leave->days} day(s)\n";
+                    $message .= "<b>Dates:</b> {$leave->start_date->format('M d, Y')} to {$leave->end_date->format('M d, Y')}\n";
+                    $message .= "<b>Reason:</b> {$leave->reason}\n\n";
+                    $message .= "<b>ℹ️ Please provide final approval to activate this leave.</b>";
+                    
+                    $this->telegramService->sendMessage($admin->telegram_chat_id, $message);
+                }
+            } else {
+                $leave->update(['status' => 'rejected', 'rejected_by' => 'supervisor']);
+            }
         }
         else {
             // No other role can approve

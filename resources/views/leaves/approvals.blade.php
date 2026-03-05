@@ -383,42 +383,22 @@
                                                         $isEmployee = !in_array($requesterRoleId, [1, 2, 3]);
                                                         $isStaff = in_array($requesterRoleId, [1, 2, 3]);
 
-                                                        // NEW FLOW: Super Admin has DIRECT AUTHORITY
+                                                        // CORRECT PERMISSION FLOW
                                                         $canTakeAction = false;
 
                                                         if ($isSuperAdmin) {
-                                                            // Super Admin can act on ANY leave that is still PENDING (has priority)
-                                                            $canTakeAction = ($leave->status === 'pending');
+                                                            // Super Admin can act on ANY leave at ANY status (override power)
+                                                            $canTakeAction = in_array($leave->status, ['pending', 'approved_by_supervisor']);
+                                                        } elseif ($isAdmin) {
+                                                            // Admin can only approve leaves that are approved by supervisor
+                                                            $canTakeAction = ($leave->status === 'approved_by_supervisor');
                                                         } elseif ($isSupervisor) {
-                                                            // Supervisor can only act on EMPLOYEE leaves that are PENDING (if Super Admin hasn't acted yet)
+                                                            // Supervisor can only act on EMPLOYEE leaves that are PENDING
                                                             if ($isEmployee && $leave->status === 'pending') {
                                                                 $canTakeAction = true;
                                                             }
-                                                        } elseif ($isAdmin) {
-                                                            // Admin cannot approve in new flow - only Super Admin can
-                                                            $canTakeAction = false;
                                                         }
                                                     @endphp
-
-                                                    {{-- View Details Icon --}}
-                                                    <button
-                                                        onclick="openReviewModal({{ $leave->id }}, '{{ $leave->user->name }}', '{{ $leave->leave_type }}', '{{ \Carbon\Carbon::parse($leave->start_date)->format('M d, Y') }}', '{{ \Carbon\Carbon::parse($leave->end_date)->format('M d, Y') }}', '{{ $leave->reason }}', {{ $leave->days }}, '{{ $leave->user->profile_image_url }}', '{{ $leave->user->employee_id ?? 'N/A' }}')"
-                                                        class="group relative transition-all duration-200 cursor-pointer hover:scale-110">
-                                                        <div
-                                                            class="w-8 h-8 rounded-full bg-blue-100 hover:bg-blue-200 text-blue-600 flex items-center justify-center">
-                                                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                                                                stroke="currentColor">
-                                                                <path stroke-linecap="round" stroke-linejoin="round"
-                                                                    stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                                                <path stroke-linecap="round" stroke-linejoin="round"
-                                                                    stroke-width="2"
-                                                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                                            </svg>
-                                                        </div>
-                                                        <span
-                                                            class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">View
-                                                            Details</span>
-                                                    </button>
 
                                                     {{-- Approve Icon --}}
                                                     <button
