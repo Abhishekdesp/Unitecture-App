@@ -1113,9 +1113,31 @@
                     return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
                 },
 
+                formatDuration(ms) {
+                    if (!Number.isFinite(ms) || ms <= 0) return '0 min';
+                    const minutes = Math.max(1, Math.floor(ms / (1000 * 60)));
+                    const hours = Math.floor(minutes / 60);
+                    const days = Math.floor(hours / 24);
+
+                    if (days >= 1) return days + ' day' + (days !== 1 ? 's' : '');
+                    if (hours >= 1) return hours + ' hour' + (hours !== 1 ? 's' : '');
+                    return minutes + ' min';
+                },
+
                 dueIn(task) {
                     if (!task || !task.end_date) return 'No due date';
+                    const status = (task.status || '').toLowerCase();
                     const end = new Date(task.end_date);
+
+                    if (status === 'closed' || status === 'completed') {
+                        const statusChangedAt = new Date(task.status_changed_at || task.updated_at || new Date());
+                        if (isNaN(end.getTime()) || isNaN(statusChangedAt.getTime())) return 'Completed';
+
+                        const completedDiff = end - statusChangedAt;
+                        if (completedDiff >= 0) return 'Completed before ' + this.formatDuration(completedDiff);
+                        return 'Overdue';
+                    }
+
                     const now = new Date();
                     if (end < now) return 'Overdue';
                     const ms = end - now;
@@ -1127,6 +1149,15 @@
                     return (mins <= 0 ? 'Due now' : mins + ' min left');
                 },
                 dueInClass(task) {
+                    const status = (task?.status || '').toLowerCase();
+                    if (status === 'closed' || status === 'completed') {
+                        const end = new Date(task?.end_date);
+                        const statusChangedAt = new Date(task?.status_changed_at || task?.updated_at || new Date());
+                        if (!isNaN(end.getTime()) && !isNaN(statusChangedAt.getTime()) && statusChangedAt > end) {
+                            return 'text-red-600';
+                        }
+                        return 'text-emerald-600';
+                    }
                     if (!task || !task.end_date) return 'text-slate-500';
                     const end = new Date(task.end_date);
                     if (end < new Date()) return 'text-red-600';

@@ -123,6 +123,20 @@ class TaskController extends Controller
 
         // Format assignees' and tagged users' profile images
         $tasks = $tasks->map(function ($task) {
+            if (in_array($task->status, ['closed', 'completed'], true)) {
+                $statusChangedLog = $task->logs()
+                    ->where('to_status', $task->status)
+                    ->latest('created_at')
+                    ->first(['created_at']);
+
+                $statusChangedAt = $statusChangedLog?->created_at ?? $task->updated_at;
+                $task->status_changed_at = $statusChangedAt
+                    ? Carbon::parse($statusChangedAt)->toIso8601String()
+                    : null;
+            } else {
+                $task->status_changed_at = null;
+            }
+
             $task->assignees = $task->assignees->map(function ($assignee) {
                 if ($assignee->profile_image) {
                     if (filter_var($assignee->profile_image, FILTER_VALIDATE_URL)) {
@@ -209,6 +223,20 @@ class TaskController extends Controller
 
         // Format assignees' and tagged users' profile images
         $tasks = $tasks->map(function ($task) {
+            if (in_array($task->status, ['closed', 'completed'], true)) {
+                $statusChangedLog = $task->logs()
+                    ->where('to_status', $task->status)
+                    ->latest('created_at')
+                    ->first(['created_at']);
+
+                $statusChangedAt = $statusChangedLog?->created_at ?? $task->updated_at;
+                $task->status_changed_at = $statusChangedAt
+                    ? Carbon::parse($statusChangedAt)->toIso8601String()
+                    : null;
+            } else {
+                $task->status_changed_at = null;
+            }
+
             $task->assignees = $task->assignees->map(function ($assignee) {
                 if ($assignee->profile_image) {
                     if (filter_var($assignee->profile_image, FILTER_VALIDATE_URL)) {
@@ -271,6 +299,20 @@ class TaskController extends Controller
 
         // Format assignees' and tagged users' profile images
         $tasks = $tasks->map(function ($task) {
+            if (in_array($task->status, ['closed', 'completed'], true)) {
+                $statusChangedLog = $task->logs()
+                    ->where('to_status', $task->status)
+                    ->latest('created_at')
+                    ->first(['created_at']);
+
+                $statusChangedAt = $statusChangedLog?->created_at ?? $task->updated_at;
+                $task->status_changed_at = $statusChangedAt
+                    ? Carbon::parse($statusChangedAt)->toIso8601String()
+                    : null;
+            } else {
+                $task->status_changed_at = null;
+            }
+
             $task->assignees = $task->assignees->map(function ($assignee) {
                 if ($assignee->profile_image) {
                     if (filter_var($assignee->profile_image, FILTER_VALIDATE_URL)) {
