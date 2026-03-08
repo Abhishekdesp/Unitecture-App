@@ -844,9 +844,36 @@ class AttendanceController extends Controller
                     $users = \App\Models\User::all();
                 }
 
+                $dateObj = \Carbon\Carbon::parse($date);
+                $isSunday = $dateObj->isSunday();
+                $isFuture = $dateObj->isFuture() && !$dateObj->isToday();
+                $isHoliday = \App\Models\Holiday::whereDate('date', $date)->exists();
+
+                $leavesOnDate = \App\Models\Leave::where('status', 'approved')
+                    ->whereDate('start_date', '<=', $date)
+                    ->whereDate('end_date', '>=', $date)
+                    ->get()
+                    ->groupBy('user_id');
+
                 foreach ($users as $u) {
                     $att = \App\Models\Attendance::where('user_id', $u->id)->where('date', $date)->first();
-                    $status = $att ? ucfirst($att->status) : 'Absent';
+
+                    if ($att) {
+                        $status = ucfirst($att->status);
+                    } else {
+                        if ($isHoliday) {
+                            $status = 'Holiday';
+                        } elseif ($isSunday) {
+                            $status = 'Sunday';
+                        } elseif ($isFuture) {
+                            $status = '-';
+                        } elseif ($leavesOnDate->has($u->id)) {
+                            $status = 'On Leave';
+                        } else {
+                            $status = 'Absent';
+                        }
+                    }
+
                     $in = $att && $att->clock_in ? \Carbon\Carbon::parse($att->clock_in)->format('h:i A') : '-';
                     $out = $att && $att->clock_out ? \Carbon\Carbon::parse($att->clock_out)->format('h:i A') : '-';
                     $dur = $att ? $att->duration : '-';
