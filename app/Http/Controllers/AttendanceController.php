@@ -513,6 +513,11 @@ class AttendanceController extends Controller
             $daily_summary = ['total' => $users->count(), 'present' => 0, 'leave' => 0, 'absent' => 0];
             $daily_records = [];
 
+            $dateObj = \Carbon\Carbon::parse($date);
+            $isSunday = $dateObj->isSunday();
+            $isFuture = $dateObj->isFuture() && !$dateObj->isToday();
+            $isHoliday = \App\Models\Holiday::whereDate('date', $date)->exists();
+
             // Pre-fetch leaves for the specific date to avoid multiple queries
             $leavesOnDate = \App\Models\Leave::where('status', 'approved')
                 ->whereDate('start_date', '<=', $date)
@@ -525,25 +530,34 @@ class AttendanceController extends Controller
                     ->where('date', $date)
                     ->first();
 
-                $status = $att ? $att->status : 'absent';
-
-                // Fallback: Check for Approved Leave
-                if (($status === 'absent' || !$att) && $leavesOnDate->has($user->id)) {
-                    $status = 'leave';
+                if ($att) {
+                    $status = $att->status;
+                } else {
+                    if ($isHoliday) {
+                        $status = 'Holiday';
+                    } elseif ($isSunday) {
+                        $status = 'Sunday';
+                    } elseif ($isFuture) {
+                        $status = '-';
+                    } elseif ($leavesOnDate->has($user->id)) {
+                        $status = 'leave';
+                    } else {
+                        $status = 'absent';
+                    }
                 }
 
                 // Update Summary
-                if ($status === 'present')
+                if ($status === 'present' || $status === 'exempted')
                     $daily_summary['present']++;
                 elseif ($status === 'leave')
                     $daily_summary['leave']++;
-                else
+                elseif ($status === 'absent')
                     $daily_summary['absent']++;
 
                 $attType = $att ? $att->type : 'biometric';
 
-                $login = $att && $att->clock_in ? Carbon::parse($att->clock_in)->format('h:i A') : ($attType === 'manual' ? '-' : '-');
-                $logout = $att && $att->clock_out ? Carbon::parse($att->clock_out)->format('h:i A') : ($attType === 'manual' ? '-' : '-');
+                $login = $att && $att->clock_in ? \Carbon\Carbon::parse($att->clock_in)->format('h:i A') : ($attType === 'manual' ? '-' : '-');
+                $logout = $att && $att->clock_out ? \Carbon\Carbon::parse($att->clock_out)->format('h:i A') : ($attType === 'manual' ? '-' : '-');
 
                 $class = match ($status) {
                     'present' => match ($attType) {
@@ -554,6 +568,7 @@ class AttendanceController extends Controller
                     'exempted' => 'bg-indigo-100 text-indigo-800',
                     'absent' => 'bg-red-100 text-red-800',
                     'leave' => 'bg-yellow-100 text-yellow-800',
+                    'Holiday', 'Sunday', '-' => 'bg-gray-50 text-gray-500',
                     default => 'bg-gray-100 text-gray-800',
                 };
 
@@ -566,6 +581,9 @@ class AttendanceController extends Controller
                     'exempted' => 'Exempted',
                     'absent' => 'Absent',
                     'leave' => 'On Leave',
+                    'Holiday' => 'Holiday',
+                    'Sunday' => 'Sunday',
+                    '-' => '-',
                     default => ucfirst($status),
                 };
 
