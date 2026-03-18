@@ -403,19 +403,19 @@
     </div>
 
     <!-- Apply Leave Modal -->
-    <div id="apply-leave-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+    <div id="apply-leave-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden p-4">
         <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity"
             onclick="document.getElementById('apply-leave-modal').classList.add('hidden')"></div>
 
-        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl z-10 mx-4 overflow-hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl z-10 max-h-[90vh] overflow-y-auto flex flex-col">
             <div style="background: linear-gradient(135deg, #2563EB 0%, #1d4ed8 100%);"
-                class="px-6 py-5 flex items-center justify-between">
+                class="px-6 py-5 flex items-center justify-between flex-shrink-0">
                 <div>
                     <h3 class="text-xl font-bold text-white">Apply For Leave</h3>
                     <p class="text-blue-100 text-sm mt-1">Submit your leave request for approval</p>
                 </div>
                 <button onclick="document.getElementById('apply-leave-modal').classList.add('hidden')"
-                    class="text-blue-100 hover:text-white transition-colors">
+                    class="text-blue-100 hover:text-white transition-colors flex-shrink-0 ml-4">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
                         </path>
@@ -423,7 +423,7 @@
                 </button>
             </div>
 
-            <form action="{{ route('leaves.store') }}" method="POST" class="p-8 space-y-6">
+            <form action="{{ route('leaves.store') }}" method="POST" class="p-8 space-y-6 flex-1 overflow-y-auto">
                 @csrf
 
                 <div class="grid grid-cols-2 gap-6">
@@ -487,7 +487,7 @@
                         class="w-full px-4 py-2.5 rounded-lg border border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm focus:outline-none transition-colors resize-none">{{ old('reason') }}</textarea>
                 </div>
 
-                <div class="flex items-center justify-end pt-4 border-t border-slate-100">
+                <div class="flex items-center justify-end pt-4 border-t border-slate-100 flex-shrink-0">
                     <div class="flex items-center gap-3">
                         <button type="button" onclick="document.getElementById('apply-leave-modal').classList.add('hidden')"
                             class="px-6 py-2.5 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">Cancel</button>
