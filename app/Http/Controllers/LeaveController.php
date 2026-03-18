@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Carbon\Carbon;
 
 use App\Services\TelegramService;
@@ -50,12 +51,14 @@ class LeaveController extends Controller
             'start_date' => 'required|date|after_or_equal:today',
             'end_date' => 'required|date|after_or_equal:start_date',
             'reason' => 'required|string|max:255',
-            'leave_category' => 'required|in:planned,emergency',
+            'leave_category' => 'nullable|in:planned,emergency|required_unless:is_half_day,1',
+            'is_half_day' => 'nullable|boolean',
         ]);
 
         $startDate = Carbon::parse($request->start_date);
         $endDate = Carbon::parse($request->end_date);
         $leaveCategory = $request->leave_category;
+        $leaveCategoryLabel = $leaveCategory ? ucfirst($leaveCategory) : 'Half Day';
         $daysUntilLeave = now()->diffInDays($startDate);
         
         // Validate 7-day prior notice for PLANNED leaves only
@@ -97,23 +100,44 @@ class LeaveController extends Controller
             }
             $tempDate->addDay();
         }
+
+        $isHalfDay = $request->boolean('is_half_day');
+
+        if ($isHalfDay) {
+            if (!$startDate->isSameDay($endDate)) {
+                return back()->withErrors(['error' => 'Half day leave can only be applied for a single date.'])->withInput();
+            }
+
+            if ($days < 1) {
+                return back()->withErrors(['error' => 'Half day leave cannot be applied on a Sunday or holiday.'])->withInput();
+            }
+
+            $days = 0.5;
+        }
         
         // Prevent 0 days leave if user selects only holidays/Sundays (Optional: validate or just allow 0)
         // If days is 0, it means they applied for holidays. We can still record it but it consumes 0 balance.
         
         $leaveType = ($user->leave_balance >= $days) ? 'paid' : 'unpaid';
 
-        $leave = Leave::create([
+        $leavePayload = [
             'user_id' => $user->id,
             'requester_role_id' => $user->role_id,
             'leave_type' => $leaveType,
-            'leave_category' => $leaveCategory,
             'reason' => $request->reason,
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
             'days' => $days,
+            'is_half_day' => $isHalfDay,
             'status' => 'pending',
-        ]);
+        ];
+
+        // Backward-compatible: older databases may not yet have this column.
+        if (Schema::hasColumn('leaves', 'leave_category')) {
+            $leavePayload['leave_category'] = $leaveCategory;
+        }
+
+        $leave = Leave::create($leavePayload);
 
         // Determine if urgent
         $isUrgent = $leaveCategory === 'emergency';
@@ -129,11 +153,14 @@ class LeaveController extends Controller
                 $message = "{$urgentTag}<b>🔴 NEW LEAVE REQUEST - ACTION REQUIRED</b>\n\n";
                 $message .= "Employee: {$user->name}\n";
                 $message .= "<b>Date Applied:</b> " . now()->format('Y-m-d H:i A') . "\n";
-                $message .= "<b>Leave Category:</b> " . ucfirst($leaveCategory) . "\n";
+                $message .= "<b>Leave Category:</b> {$leaveCategoryLabel}\n";
                 $message .= "<b>Leave Type:</b> " . ucfirst($leaveType) . "\n";
                 $message .= "<b>Duration:</b> {$days} day(s)\n";
                 $message .= "<b>Dates:</b> {$request->start_date} to {$request->end_date}\n";
                 $message .= "<b>Reason:</b> {$request->reason}\n\n";
+                if ($isHalfDay) {
+                    $message .= "<b>Half Day:</b> Yes\n\n";
+                }
                 $message .= "<b>ℹ️ Please review and approve/reject this leave request.</b>";
                 
                 if ($isUrgent) {
@@ -149,11 +176,14 @@ class LeaveController extends Controller
                 $adminMessage = "{$urgentTag}<b>📋 New Leave Request (For Awareness)</b>\n\n";
                 $adminMessage .= "Employee: {$user->name}\n";
                 $adminMessage .= "<b>Date Applied:</b> " . now()->format('Y-m-d H:i A') . "\n";
-                $adminMessage .= "<b>Leave Category:</b> " . ucfirst($leaveCategory) . "\n";
+                $adminMessage .= "<b>Leave Category:</b> {$leaveCategoryLabel}\n";
                 $adminMessage .= "<b>Leave Type:</b> " . ucfirst($leaveType) . "\n";
                 $adminMessage .= "<b>Duration:</b> {$days} day(s)\n";
                 $adminMessage .= "<b>Dates:</b> {$request->start_date} to {$request->end_date}\n";
                 $adminMessage .= "<b>Reason:</b> {$request->reason}\n\n";
+                if ($isHalfDay) {
+                    $adminMessage .= "<b>Half Day:</b> Yes\n\n";
+                }
                 $adminMessage .= "<b>ℹ️ Awaiting supervisor approval. You'll be notified for final approval.</b>";
                 
                 if ($isUrgent) {
@@ -170,11 +200,14 @@ class LeaveController extends Controller
                 $message .= "Requester: {$user->name}\n";
                 $message .= "<b>Role:</b> " . ($user->isSupervisor() ? 'Supervisor' : ($user->isAdmin() ? 'Admin' : 'Super Admin')) . "\n";
                 $message .= "<b>Date Applied:</b> " . now()->format('Y-m-d H:i A') . "\n";
-                $message .= "<b>Leave Category:</b> " . ucfirst($leaveCategory) . "\n";
+                $message .= "<b>Leave Category:</b> {$leaveCategoryLabel}\n";
                 $message .= "<b>Leave Type:</b> " . ucfirst($leaveType) . "\n";
                 $message .= "<b>Duration:</b> {$days} day(s)\n";
                 $message .= "<b>Dates:</b> {$request->start_date} to {$request->end_date}\n";
                 $message .= "<b>Reason:</b> {$request->reason}\n\n";
+                if ($isHalfDay) {
+                    $message .= "<b>Half Day:</b> Yes\n\n";
+                }
                 $message .= "<b>ℹ️ Your approval/rejection is required.</b>";
                 
                 $this->telegramService->sendMessage($superAdmin->telegram_chat_id, $message);

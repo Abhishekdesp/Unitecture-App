@@ -208,6 +208,9 @@
                                                 <p class="font-semibold text-slate-900" title="{{ $leave->reason }}">
                                                     {{ Str::limit($leave->reason, 35, '...') }}</p>
                                                 <p class="text-xs text-slate-400 capitalize">{{ $leave->leave_type }} Leave</p>
+                                                @if($leave->is_half_day)
+                                                    <p class="text-[11px] text-blue-700 font-semibold mt-1">Half Day</p>
+                                                @endif
                                             </td>
 
                                             {{-- Dates & Duration --}}

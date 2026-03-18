@@ -180,6 +180,9 @@
                                                 <p class="font-semibold text-slate-900 text-xs sm:text-sm" title="{{ $leave->reason }}">
                                                     {{ Str::limit($leave->reason, 35, '...') }}</p>
                                                 <p class="text-xs text-slate-400 capitalize">{{ $leave->leave_type }} Leave</p>
+                                                @if($leave->is_half_day)
+                                                    <p class="text-[11px] text-blue-700 font-semibold mt-1">Half Day</p>
+                                                @endif
                                             </td>
 
                                             {{-- Dates & Duration --}}
@@ -426,14 +429,26 @@
                 <div class="grid grid-cols-2 gap-6">
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-2">From Date</label>
-                        <input type="date" name="start_date" id="start_date" required min="{{ date('Y-m-d') }}"
+                        <input type="date" name="start_date" id="start_date" required min="{{ date('Y-m-d') }}" value="{{ old('start_date') }}"
                             class="w-full px-4 py-2.5 rounded-lg border border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm focus:outline-none transition-colors">
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-2">To Date</label>
-                        <input type="date" name="end_date" id="end_date" required min="{{ date('Y-m-d') }}"
+                        <input type="date" name="end_date" id="end_date" required min="{{ date('Y-m-d') }}" value="{{ old('end_date') }}"
                             class="w-full px-4 py-2.5 rounded-lg border border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm focus:outline-none transition-colors">
                     </div>
+                </div>
+
+                <div>
+                    <label
+                        class="flex items-center gap-3 p-4 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
+                        <input type="checkbox" name="is_half_day" id="is_half_day" value="1" {{ old('is_half_day') ? 'checked' : '' }}
+                            class="w-4 h-4 text-blue-600 cursor-pointer">
+                        <div>
+                            <p class="font-semibold text-slate-700">Apply as Half Day Leave</p>
+                            <p class="text-xs text-slate-500 mt-0.5">If selected, only 0.5 day will be deducted from leave balance.</p>
+                        </div>
+                    </label>
                 </div>
 
                 <!-- System Info Message -->
@@ -442,12 +457,12 @@
                         automatically based on your leave balance.</p>
                 </div>
 
-                <div>
+                <div id="leave_category_section">
                     <label class="block text-sm font-semibold text-slate-700 mb-3">Leave Category</label>
                     <div class="space-y-3">
                         <label
                             class="flex items-center gap-3 p-4 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
-                            <input type="radio" name="leave_category" value="planned" required
+                            <input type="radio" name="leave_category" value="planned" {{ old('leave_category') === 'planned' ? 'checked' : '' }}
                                 class="w-4 h-4 text-blue-600 cursor-pointer">
                             <div>
                                 <p class="font-semibold text-slate-700">Planned Leave</p>
@@ -456,7 +471,7 @@
                         </label>
                         <label
                             class="flex items-center gap-3 p-4 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors">
-                            <input type="radio" name="leave_category" value="emergency" required
+                            <input type="radio" name="leave_category" value="emergency" {{ old('leave_category') === 'emergency' ? 'checked' : '' }}
                                 class="w-4 h-4 text-blue-600 cursor-pointer">
                             <div>
                                 <p class="font-semibold text-slate-700">Emergency Leave</p>
@@ -469,7 +484,7 @@
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-2">Reason for Leave</label>
                     <textarea name="reason" rows="3" required placeholder="e.g. Emergency, Medical, Family function"
-                        class="w-full px-4 py-2.5 rounded-lg border border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm focus:outline-none transition-colors resize-none"></textarea>
+                        class="w-full px-4 py-2.5 rounded-lg border border-slate-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm focus:outline-none transition-colors resize-none">{{ old('reason') }}</textarea>
                 </div>
 
                 <div class="flex items-center justify-end pt-4 border-t border-slate-100">
@@ -490,9 +505,14 @@
         document.getElementById('start_date').addEventListener('change', function () {
             const startDate = this.value;
             const endDateInput = document.getElementById('end_date');
+            const isHalfDayInput = document.getElementById('is_half_day');
 
             if (startDate) {
                 endDateInput.min = startDate;
+
+                if (isHalfDayInput.checked) {
+                    endDateInput.value = startDate;
+                }
 
                 // If end_date is before start_date, clear it
                 if (endDateInput.value && endDateInput.value < startDate) {
@@ -500,5 +520,30 @@
                 }
             }
         });
+
+        const halfDayCheckbox = document.getElementById('is_half_day');
+        const startDateInput = document.getElementById('start_date');
+        const endDateInput = document.getElementById('end_date');
+        const leaveCategorySection = document.getElementById('leave_category_section');
+        const leaveCategoryInputs = document.querySelectorAll('input[name="leave_category"]');
+
+        function syncHalfDayFields() {
+            if (halfDayCheckbox.checked) {
+                endDateInput.setAttribute('readonly', 'readonly');
+                leaveCategorySection.classList.add('opacity-60');
+                leaveCategoryInputs.forEach(input => input.removeAttribute('required'));
+
+                if (startDateInput.value) {
+                    endDateInput.value = startDateInput.value;
+                }
+            } else {
+                endDateInput.removeAttribute('readonly');
+                leaveCategorySection.classList.remove('opacity-60');
+                leaveCategoryInputs.forEach(input => input.setAttribute('required', 'required'));
+            }
+        }
+
+        halfDayCheckbox.addEventListener('change', syncHalfDayFields);
+        syncHalfDayFields();
     </script>
 @endsection
