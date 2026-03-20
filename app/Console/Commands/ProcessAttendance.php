@@ -246,6 +246,13 @@ class ProcessAttendance extends Command
         $isHoliday = Holiday::where('date', $date->toDateString())->exists();
         $isSunday = $date->isSunday();
 
+        // 3.2 Check for Approved Leave
+        $approvedLeave = \App\Models\Leave::where('user_id', $user->id)
+            ->where('status', 'approved')
+            ->where('start_date', '<=', $date->toDateString())
+            ->where('end_date', '>=', $date->toDateString())
+            ->first();
+
         if (($isSunday || $isHoliday) && $totalMinutes == 0 && !$clockIn) {
             // If strictly no approved work AND no clock-in, do NOT mark absent.
             // If an "absent" record exists (e.g. from previous run), delete it
@@ -269,7 +276,19 @@ class ProcessAttendance extends Command
         } else {
             // For PAST dates (Finalizing): Enforce strict 9-Hour Rule
             // Users are absent if they do not complete 9 hours (540 minutes)
-            $status = ($totalMinutes >= 525) ? 'present' : 'absent';
+            $requiredMinutes = 525;
+            
+            if ($approvedLeave && $approvedLeave->is_half_day) {
+                // For Half Leave, require 4.5 hours (270 minutes)
+                $requiredMinutes = 270;
+            }
+            
+            $status = ($totalMinutes >= $requiredMinutes) ? 'present' : 'absent';
+        }
+
+        // If 'absent', check if user had an approved full day leave to mark as 'leave'
+        if ($status === 'absent' && $approvedLeave && !$approvedLeave->is_half_day) {
+            $status = 'leave';
         }
 
         // Format Total Duration
