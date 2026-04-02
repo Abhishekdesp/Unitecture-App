@@ -887,8 +887,7 @@ class AttendanceController extends Controller
                 }
             } elseif ($type === 'team_cumulative') {
                 // Team Cumulative Export
-                fputcsv($file, ['Name', 'Present Days', 'Leave Days', 'Absent Days', 'Late Marks', 'Total Month Days']);
-
+                
                 $reqMonth = $request->input('month', Carbon::now()->month);
                 $reqYear = $request->input('year', Carbon::now()->year);
 
@@ -896,19 +895,42 @@ class AttendanceController extends Controller
                 $end = $start->copy()->endOfMonth();
                 $monthDays = $start->daysInMonth;
 
-                // For elapsed/absent calc, if selected month is in past, entire month elapsed.
-                // If current month, only up to today. 
-                // If future, 0 elapsed (or logic handles it).
-                if ($start->isPast() && !$start->isCurrentMonth()) {
-                    $limitDate = $end;
-                    $elapsed = $monthDays;
-                } elseif ($start->isCurrentMonth()) {
-                    $limitDate = Carbon::now();
-                    $elapsed = $limitDate->day;
-                } else {
-                    // Future
-                    $limitDate = $start->copy()->subDay(); // Before start
-                    $elapsed = 0;
+                // Calculate Holidays in range
+                $holidays = \App\Models\Holiday::whereBetween('date', [$start, $end])->get()->map(fn($h) => \Carbon\Carbon::parse($h->date)->format('Y-m-d'))->toArray();
+                $holidayCount = count($holidays);
+
+                // Calculate Sundays in range
+                $sundays = 0;
+                $tempDate = $start->copy();
+                while ($tempDate->lte($end)) {
+                    if ($tempDate->isSunday() && !in_array($tempDate->toDateString(), $holidays)) {
+                        $sundays++;
+                    }
+                    $tempDate->addDay();
+                }
+
+                // Output metrics at the top
+                fputcsv($file, ['Total Holidays', $holidayCount]);
+                fputcsv($file, ['Total Sundays', $sundays]);
+                fputcsv($file, []); // Empty row for spacing
+
+                fputcsv($file, ['Name', 'Present Days', 'Leave Days', 'Absent Days', 'Late Marks', 'Total Month Days']);
+
+                // Calculate potential working days elapsed
+                $potentialWorkingDaysElapsed = 0;
+                $limitDate = Carbon::now()->gt($end) ? $end : Carbon::now();
+                
+                if ($start->isPast() || $start->isCurrentMonth()) {
+                    $tempElapsed = $start->copy();
+                    while ($tempElapsed->lte($limitDate)) {
+                        $isHoliday = in_array($tempElapsed->toDateString(), $holidays);
+                        $isSunday = $tempElapsed->isSunday();
+
+                        if (!$isHoliday && !$isSunday) {
+                            $potentialWorkingDaysElapsed++;
+                        }
+                        $tempElapsed->addDay();
+                    }
                 }
 
                 $role = match ((int) $user->role_id) {
@@ -927,9 +949,40 @@ class AttendanceController extends Controller
                         ->whereBetween('date', [$start, $end])
                         ->get();
 
-                    $present = $monthAtts->where('status', 'present')->count();
+                    $present = $monthAtts->whereIn('status', ['present', 'exempted'])->count();
                     $leave = $monthAtts->where('status', 'leave')->count();
-                    $absent = max(0, $elapsed - $present - $leave);
+
+                    // Calculate leaves spanning over the month based on Leave model
+                    $monthLeaves = \App\Models\Leave::where('user_id', $u->id)
+                        ->where('status', 'approved')
+                        ->where('start_date', '<=', $end)
+                        ->where('end_date', '>=', $start)
+                        ->get();
+
+                    $datesWithPresence = $monthAtts->whereIn('status', ['present', 'exempted'])->pluck('date')->map(fn($d) => substr($d, 0, 10))->toArray();
+                    $datesWithLeaveAtt = $monthAtts->where('status', 'leave')->pluck('date')->map(fn($d) => substr($d, 0, 10))->toArray();
+
+                    foreach ($monthLeaves as $leaveReq) {
+                        $lStart = Carbon::parse($leaveReq->start_date);
+                        $lEnd = Carbon::parse($leaveReq->end_date);
+
+                        $overlapStart = $lStart->lt($start) ? $start : $lStart;
+                        $overlapEnd = $lEnd->gt($end) ? $end : $lEnd;
+
+                        if ($overlapStart->lte($overlapEnd)) {
+                            $curr = $overlapStart->copy();
+                            while ($curr->lte($overlapEnd)) {
+                                $dStr = $curr->toDateString();
+                                if (!in_array($dStr, $datesWithPresence) && !in_array($dStr, $datesWithLeaveAtt)) {
+                                    $leave++;
+                                    $datesWithLeaveAtt[] = $dStr;
+                                }
+                                $curr->addDay();
+                            }
+                        }
+                    }
+
+                    $absent = max(0, $potentialWorkingDaysElapsed - $present - $leave);
 
                     // Calculate Late Marks
                     $lateMarks = 0;
