@@ -32,10 +32,12 @@ class LeaveController extends Controller
         // Calculate Used Leaves (Approved & Paid) - including both 'approved' and 'approved_by_superadmin'
         $usedLeaves = $leaves->whereIn('status', ['approved', 'approved_by_superadmin'])->where('leave_type', 'paid')->sum('days');
         
-        // Use the leave_balance from database (managed by AutoAccrueLeaves middleware)
+        // Remaining balance from database (can be negative when overdrawn).
         $earnedLeaves = $user->leave_balance;
+        // Total earned so far = used paid leaves + current remaining balance.
+        $totalEarnedLeaves = $usedLeaves + $earnedLeaves;
         
-        return view('leaves.index', compact('leaves', 'usedLeaves', 'earnedLeaves'));
+        return view('leaves.index', compact('leaves', 'usedLeaves', 'earnedLeaves', 'totalEarnedLeaves'));
     }
 
     /**
@@ -214,7 +216,12 @@ class LeaveController extends Controller
             }
         }
 
-        return redirect()->route('leaves.index')->with('success', 'Leave applied successfully.');
+        $successMessage = 'Leave applied successfully.';
+        if ($isHalfDay) {
+            $successMessage .= '<br><span class="font-medium">You need to work for 4:30 hours so that it will be considered.</span>';
+        }
+
+        return redirect()->route('leaves.index')->with('success', $successMessage);
     }
 
     public function approvals(Request $request)
@@ -406,11 +413,23 @@ class LeaveController extends Controller
         $requesterRoleId = $leave->requester_role_id ?? 0;
         $isEmployeeLeave = !in_array($requesterRoleId, [1, 2, 3]);
         $isStaffLeave = in_array($requesterRoleId, [1, 2, 3]);
+
+        $canAffordPaidLeave = function () use ($leave) {
+            if ($leave->leave_type !== 'paid') {
+                return true;
+            }
+
+            return (float) $leave->user->leave_balance >= (float) $leave->days;
+        };
         
         // CASE 1: Super Admin (HIGHEST AUTHORITY - Can approve/reject at ANY stage)
         if ($user->isSuperAdmin()) {
             // Super Admin can override at any status - their decision is FINAL
             if ($request->status === 'approved') {
+                if (!$canAffordPaidLeave()) {
+                    return back()->withErrors(['error' => 'Insufficient leave balance to approve this paid leave request.']);
+                }
+
                 $leave->update(['status' => 'approved', 'approved_by' => 'superadmin']);
                 
                 // Deduct leave balance when approved
@@ -449,6 +468,10 @@ class LeaveController extends Controller
             }
             
             if ($request->status === 'approved') {
+                if (!$canAffordPaidLeave()) {
+                    return back()->withErrors(['error' => 'Insufficient leave balance to approve this paid leave request.']);
+                }
+
                 $leave->update(['status' => 'approved', 'approved_by' => 'admin']);
                 
                 // Deduct leave balance - Admin gives final approval
@@ -608,34 +631,6 @@ class LeaveController extends Controller
 
         // Delete cancelled leave so it does not appear in history or totals
         $leave->delete();
-
-        // Send Telegram Notification to Supervisor
-        if ($user->manager && $user->manager->telegram_chat_id) {
-            $message = "<b>🚫 Leave Cancelled</b>\n\n";
-            $message .= "Employee: {$user->name}\n";
-            $message .= "<b>Cancelled By:</b> {$user->name} (Self)\n";
-            $message .= "<b>Leave Type:</b> " . ucfirst($leaveType) . "\n";
-            $message .= "<b>Duration:</b> {$leaveDays} day(s)\n";
-            $message .= "<b>Dates:</b> {$leaveStart->format('Y-m-d')} to {$leaveEnd->format('Y-m-d')}\n";
-            $message .= "<b>Reason for Leave:</b> {$leaveReason}\n";
-            $message .= "<b>Cancelled At:</b> " . now()->format('Y-m-d H:i A');
-            
-            $this->telegramService->sendMessage($user->manager->telegram_chat_id, $message);
-        }
-
-        // Send Telegram Notification to Admins
-        $admins = User::where('role_id', 2)->whereNotNull('telegram_chat_id')->get();
-        foreach ($admins as $admin) {
-            $adminMessage = "<b>🚫 Leave Cancelled Alert</b>\n\n";
-            $adminMessage .= "Employee: {$user->name}\n";
-            $adminMessage .= "<b>Cancelled By:</b> {$user->name}\n";
-            $adminMessage .= "<b>Leave Type:</b> " . ucfirst($leaveType) . "\n";
-            $adminMessage .= "<b>Previous Status:</b> " . ucfirst(str_replace('_', ' ', $previousStatus)) . "\n";
-            $adminMessage .= "<b>Dates:</b> {$leaveStart->format('Y-m-d')} to {$leaveEnd->format('Y-m-d')}\n";
-            $adminMessage .= "<b>Cancelled At:</b> " . now()->format('Y-m-d H:i A');
-            
-            $this->telegramService->sendMessage($admin->telegram_chat_id, $adminMessage);
-        }
 
         return redirect()->route('leaves.index')->with('success', 'Leave request cancelled successfully. Balance has been restored if applicable.');
     }

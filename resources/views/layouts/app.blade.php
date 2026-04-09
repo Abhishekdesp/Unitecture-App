@@ -64,6 +64,10 @@
             const showLoader = () => loader.classList.remove('hidden');
 
             document.querySelectorAll('form').forEach(form => {
+                if (form.dataset.skipGlobalLoader === 'true') {
+                    return;
+                }
+
                 form.addEventListener('submit', () => showLoader());
             });
 
@@ -203,6 +207,38 @@
             <script>
                 setTimeout(() => {
                     const alert = document.getElementById('error-alert-session');
+                    if (alert) {
+                        alert.style.opacity = '0';
+                        alert.style.transition = 'opacity 0.3s ease-in';
+                        setTimeout(() => alert.remove(), 300);
+                    }
+                }, 5000);
+            </script>
+        @endif
+
+        @if (session('leave_credit_message'))
+            <div id="leave-credit-alert"
+                class="fixed inset-0 z-50 pointer-events-none flex items-start justify-center pt-20 px-4">
+                <div
+                    class="pointer-events-auto w-full max-w-2xl rounded-xl shadow-2xl bg-gradient-to-r from-green-500 to-emerald-600 border border-green-400/40 animate-in slide-in-from-top-2 duration-300">
+                    <div class="px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 flex-1 min-w-0">
+                            <div class="text-3xl font-bold text-white flex-shrink-0">✓</div>
+                            <div class="min-w-0">
+                                <p class="text-white text-base sm:text-lg font-bold">Leave Credited</p>
+                                <p class="text-white/95 text-sm sm:text-base mt-1 break-words">{{ session('leave_credit_message') }}</p>
+                            </div>
+                        </div>
+                        <button type="button" class="text-white hover:text-white/80 text-2xl font-bold p-1"
+                            onclick="document.getElementById('leave-credit-alert').remove();">
+                            ×
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <script>
+                setTimeout(() => {
+                    const alert = document.getElementById('leave-credit-alert');
                     if (alert) {
                         alert.style.opacity = '0';
                         alert.style.transition = 'opacity 0.3s ease-in';

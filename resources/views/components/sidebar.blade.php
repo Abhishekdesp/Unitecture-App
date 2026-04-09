@@ -284,6 +284,24 @@
                 </a>
             @endif
 
+            {{-- Employee Analytics - SuperAdmin Only --}}
+            @if(Auth::check() && Auth::user()->isSuperAdmin())
+                <a href="{{ route('analytics.employee-performance') }}"
+                    class="flex items-center px-3 py-2 text-sm font-medium text-slate-300 rounded-md hover:bg-slate-800 hover:text-white group transition-colors relative {{ request()->routeIs('analytics.employee-performance') ? 'bg-slate-800 text-white' : '' }}"
+                    :class="!sidebarOpen ? 'justify-center' : ''">
+                    <svg class="w-5 h-5 text-slate-400 group-hover:text-white transition-colors flex-shrink-0"
+                        :class="sidebarOpen ? 'mr-3' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M11 3v18M4 12h7m2 0h7M4 7h5m6 0h5M4 17h3m8 0h5"></path>
+                    </svg>
+                    <span x-show="sidebarOpen" x-transition class="truncate whitespace-nowrap">{{ 'Analytics' }}</span>
+
+                    <div x-show="!sidebarOpen"
+                        class="absolute left-full ml-2 bg-slate-900 text-white text-xs px-2 py-1.5 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-50 whitespace-nowrap pointer-events-none shadow-lg border border-slate-700 font-medium">
+                        Analytics</div>
+                </a>
+            @endif
+
             {{-- Settings --}}
             <div x-data="{ 
                 open: localStorage.getItem('sidebar_settings_open') === 'true', 

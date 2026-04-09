@@ -34,7 +34,9 @@ class TelegramService
         }
 
         try {
-            $response = Http::post("https://api.telegram.org/bot{$this->token}/sendMessage", [
+            $response = Http::timeout(5)
+                ->connectTimeout(5)
+                ->post("https://api.telegram.org/bot{$this->token}/sendMessage", [
                 'chat_id' => $chatId,
                 'text' => $message,
                 'parse_mode' => 'HTML',

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Attendance;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -20,60 +21,68 @@ class AccrueLeaves extends Command
      *
      * @var string
      */
-    protected $description = 'Accrue 1.25 days of leave for all active users';
+    protected $description = 'Accrue 1.25 leave for eligible users based on previous month attendance';
 
     /**
      * Execute the console command.
      */
     public function handle()
     {
-        $this->info('--- Starting Leave Accrual Process ---');
-        
-        $today = now();
-        $threeMonthsAgo = $today->copy()->subMonths(3)->toDateString();
-        $currentMonth = $today->format('Y-m');
-        
-        $this->comment("Checking users who joined on or before: {$threeMonthsAgo}");
-        $this->comment("Current Accrual Month: {$currentMonth}");
+        $this->info('--- Starting Leave Accrual Process (Previous Month Based) ---');
 
-        $users = User::where('status', 'active')
-            ->where('joining_date', '<=', $threeMonthsAgo)
-            ->where(function($query) use ($currentMonth) {
+        $now = now();
+        $previousMonthStart = $now->copy()->subMonthNoOverflow()->startOfMonth();
+        $previousMonthEnd = $now->copy()->subMonthNoOverflow()->endOfMonth();
+        $targetMonth = $previousMonthStart->format('Y-m');
+        $probationCutoff = $previousMonthEnd->copy()->subMonthsNoOverflow(3)->toDateString();
+
+        $this->comment('Evaluating month: ' . $previousMonthStart->format('F Y'));
+        $this->comment("3-month probation cutoff (joining_date <=): {$probationCutoff}");
+
+        $users = User::query()
+            ->where('status', 'active')
+            ->whereNotNull('joining_date')
+            ->where('joining_date', '<=', $probationCutoff)
+            ->where(function ($query) use ($targetMonth) {
                 $query->whereNull('last_accrued_month')
-                      ->orWhere('last_accrued_month', '!=', $currentMonth);
+                    ->orWhere('last_accrued_month', '!=', $targetMonth);
             })
             ->get();
-        
+
         if ($users->isEmpty()) {
-            $this->warn('No eligible users found for accrual this month (or all already accrued).');
+            $this->warn('No eligible users found for accrual (or all already credited for target month).');
             return;
         }
 
-        $count = 0;
+        $creditedCount = 0;
         foreach ($users as $user) {
-            $oldBalance = $user->leave_balance;
-            
-            // Check if balance will exceed 25 after accrual
-            $newBalance = $user->leave_balance + 1.25;
-            
-            if ($newBalance >= 25) {
-                // Reset to 0 and log the reset
-                $user->update(['leave_balance' => 0, 'last_accrued_month' => $currentMonth]);
-                $this->line("🔄 Balance Reset for: <info>{$user->name}</info>");
-                $this->line("   [Previous Balance: {$oldBalance} | Reset to: 0 (reached 25 threshold)]");
-            } else {
-                // Normal accrual
-                $user->increment('leave_balance', 1.25);
-                $user->update(['last_accrued_month' => $currentMonth]);
-                
-                $newBalance = $user->leave_balance;
+            $presentDays = Attendance::query()
+                ->where('user_id', $user->id)
+                ->whereBetween('date', [$previousMonthStart->toDateString(), $previousMonthEnd->toDateString()])
+                ->where('status', 'present')
+                ->select('date')
+                ->distinct()
+                ->count('date');
+
+            if ($presentDays >= 20) {
+                $oldBalance = (float) $user->leave_balance;
+                $user->update([
+                    'leave_balance' => $oldBalance + 1.25,
+                    'last_accrued_month' => $targetMonth,
+                ]);
+
                 $this->line("✅ Accrued 1.25 for: <info>{$user->name}</info>");
-                $this->line("   [Joined: {$user->joining_date->format('Y-m-d')} | Balance: {$oldBalance} -> {$newBalance}]");
+                $this->line("   [Present Days: {$presentDays} | Balance: {$oldBalance} -> " . number_format((float) $user->leave_balance, 2) . "]");
+                $creditedCount++;
+            } else {
+                $this->line("⏭️ Skipped: <comment>{$user->name}</comment> (Present Days: {$presentDays} < 20)");
             }
-            $count++;
         }
 
-        $this->info("--- Successfully processed leaves for {$count} users ---");
-        Log::info("Leaves processed for {$count} users for month {$currentMonth}.");
+        $this->info("--- Leave accrual completed. Credited users: {$creditedCount} ---");
+        Log::info('Leave accrual completed', [
+            'target_month' => $targetMonth,
+            'credited_users' => $creditedCount,
+        ]);
     }
 }

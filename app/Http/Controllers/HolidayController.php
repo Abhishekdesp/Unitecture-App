@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Attendance;
 use App\Models\Holiday;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class HolidayController extends Controller
 {
@@ -29,9 +33,31 @@ class HolidayController extends Controller
             'date' => 'required|date|unique:holidays,date',
         ]);
 
-        Holiday::create($request->only('name', 'date', 'description'));
+        $holiday = Holiday::create($request->only('name', 'date', 'description'));
 
-        return back()->with('success', 'Holiday added successfully.');
+        $holidayDate = Carbon::parse($holiday->date)->toDateString();
+
+        // Remove stale absent records for this date so UI/statistics fallback to Holiday.
+        $correctedAbsentCount = Attendance::whereDate('date', $holidayDate)
+            ->where('status', 'absent')
+            ->delete();
+
+        // Reprocess this date to keep all attendance values consistent after late holiday entry.
+        try {
+            Artisan::call('attendance:process', ['date' => $holidayDate]);
+        } catch (\Throwable $e) {
+            Log::warning('Holiday attendance backfill failed', [
+                'date' => $holidayDate,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        $message = 'Holiday added successfully.';
+        if ($correctedAbsentCount > 0) {
+            $message .= " Corrected {$correctedAbsentCount} absent record(s) for this holiday date.";
+        }
+
+        return back()->with('success', $message);
     }
 
     public function destroy(Holiday $holiday)

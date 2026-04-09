@@ -68,6 +68,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/leaves/{leave}/status', [App\Http\Controllers\LeaveController::class, 'updateStatus'])->name('leaves.status');
     Route::get('/leaves/report', [App\Http\Controllers\LeaveController::class, 'report'])->name('leaves.report');
     Route::get('/leaves/export', [App\Http\Controllers\LeaveController::class, 'exportReport'])->name('leaves.export');
+    Route::get('/analytics/employee-performance', [App\Http\Controllers\EmployeePerformanceController::class, 'index'])->name('analytics.employee-performance');
 
     // User Management
     Route::get('/users/create', [App\Http\Controllers\UserController::class, 'create'])->name('users.create');

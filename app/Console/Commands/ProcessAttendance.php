@@ -268,8 +268,13 @@ class ProcessAttendance extends Command
 
         // Determine Status
         $isToday = $date->isToday();
+        $isOffDay = $isSunday || $isHoliday;
 
-        if ($isToday) {
+        if ($isOffDay) {
+            // On Sunday/Holiday, if user has any attendance evidence, mark present.
+            // No-attendance off-days are returned early above and should not be absent.
+            $status = ($totalMinutes > 0 || $manualReq || $clockIn) ? 'present' : 'absent';
+        } elseif ($isToday) {
             // For TODAY (Live Monitoring): Mark as present if they have clocked in at all.
             // We cannot enforce 9 hours yet for the 10 AM report.
             $status = ($totalMinutes > 0 || $manualReq || $clockIn) ? 'present' : 'absent';
@@ -277,12 +282,12 @@ class ProcessAttendance extends Command
             // For PAST dates (Finalizing): Enforce strict 9-Hour Rule
             // Users are absent if they do not complete 9 hours (540 minutes)
             $requiredMinutes = 525;
-            
+
             if ($approvedLeave && $approvedLeave->is_half_day) {
                 // For Half Leave, require 4.5 hours (270 minutes)
                 $requiredMinutes = 270;
             }
-            
+
             $status = ($totalMinutes >= $requiredMinutes) ? 'present' : 'absent';
         }
 

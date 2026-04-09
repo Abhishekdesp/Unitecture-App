@@ -49,12 +49,17 @@
                     </div>
 
                     {{-- Stats Cards --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 max-w-4xl">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 items-start gap-4 mb-6 max-w-4xl">
                         {{-- Current Balance Card --}}
                         <div style="background-color: #2563EB;" class="rounded-lg p-5 shadow-md">
                             <div class="mb-4">
                                 <p style="color: rgba(255,255,255,0.8);" class="text-xs font-semibold uppercase tracking-wider mb-2">Remaining</p>
                                 <p style="color: #FFFFFF;" class="text-4xl font-bold">{{ number_format($earnedLeaves, 2) }}</p>
+                                <p style="color: rgba(255,255,255,0.7);" class="text-sm">days</p>
+                            </div>
+                            <div style="border-top: 1px solid rgba(255,255,255,0.2);" class="pt-4 mb-4">
+                                <p style="color: rgba(255,255,255,0.8);" class="text-xs font-semibold uppercase tracking-wider mb-2">Earned</p>
+                                <p style="color: #FFFFFF;" class="text-2xl font-bold">{{ number_format($totalEarnedLeaves, 2) }}</p>
                                 <p style="color: rgba(255,255,255,0.7);" class="text-sm">days</p>
                             </div>
                             <div style="border-top: 1px solid rgba(255,255,255,0.2);" class="pt-4">
@@ -66,18 +71,18 @@
 
                         {{-- Total Requests Card --}}
                         <button @click="filterStatus = 'all'"
-                            class="relative bg-white rounded-lg shadow border border-slate-100 overflow-hidden cursor-pointer hover:border-blue-300 hover:shadow-md transition-all"
+                            class="relative self-start h-fit bg-white rounded-lg shadow border border-slate-100 overflow-hidden cursor-pointer hover:border-blue-300 hover:shadow-md transition-all"
                             :class="filterStatus === 'all' && 'border-blue-500 shadow-md'">
-                            <div class="p-5 flex items-start justify-between gap-3">
+                            <div class="p-2.5 sm:p-3 flex items-start justify-between gap-2">
                                 <div class="h-1 bg-blue-500 absolute top-0 left-0 right-0"></div>
                                 <div>
-                                    <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Total
+                                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mb-0.5">Total
                                         Requests</p>
-                                    <p class="text-3xl font-bold text-blue-600">{{ $leaves->count() }}</p>
+                                    <p class="text-2xl sm:text-3xl font-bold text-blue-600">{{ $leaves->count() }}</p>
                                 </div>
                                 <div
-                                    class="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor"
+                                    class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600" fill="none" stroke="currentColor"
                                         viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
@@ -89,18 +94,18 @@
 
                         {{-- Rejected Card --}}
                         <button @click="filterStatus = 'rejected'"
-                            class="relative bg-white rounded-lg shadow border border-slate-100 overflow-hidden cursor-pointer hover:border-red-300 hover:shadow-md transition-all"
+                            class="relative self-start h-fit bg-white rounded-lg shadow border border-slate-100 overflow-hidden cursor-pointer hover:border-red-300 hover:shadow-md transition-all"
                             :class="filterStatus === 'rejected' && 'border-red-500 shadow-md'">
-                            <div class="p-5 flex items-start justify-between gap-3">
+                            <div class="p-2.5 sm:p-3 flex items-start justify-between gap-2">
                                 <div class="h-1 bg-red-500 absolute top-0 left-0 right-0"></div>
                                 <div>
-                                    <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Rejected
+                                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mb-0.5">Rejected
                                     </p>
-                                    <p class="text-3xl font-bold text-red-500">
+                                    <p class="text-2xl sm:text-3xl font-bold text-red-500">
                                         {{ $leaves->where('status', 'rejected')->count() }}</p>
                                 </div>
-                                <div class="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center flex-shrink-0">
-                                    <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-red-100 flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M6 18L18 6M6 6l12 12"></path>
                                     </svg>
@@ -110,20 +115,20 @@
 
                         {{-- Approved Card --}}
                         <button @click="filterStatus = 'approved'"
-                            class="relative bg-white rounded-lg shadow border border-slate-100 overflow-hidden cursor-pointer hover:border-green-300 hover:shadow-md transition-all"
+                            class="relative self-start h-fit bg-white rounded-lg shadow border border-slate-100 overflow-hidden cursor-pointer hover:border-green-300 hover:shadow-md transition-all"
                             :class="filterStatus === 'approved' && 'border-green-500 shadow-md'">
-                            <div class="p-5 flex items-start justify-between gap-3">
+                            <div class="p-2.5 sm:p-3 flex items-start justify-between gap-2">
                                 <div class="h-1 bg-green-500 absolute top-0 left-0 right-0"></div>
                                 <div>
-                                    <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Approved
+                                    <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold mb-0.5">Approved
                                     </p>
-                                    <p class="text-3xl font-bold text-green-600">
+                                    <p class="text-2xl sm:text-3xl font-bold text-green-600">
                                         {{ $leaves->whereIn('status', ['approved', 'approved_by_superadmin'])->count() }}
                                     </p>
                                 </div>
                                 <div
-                                    class="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
-                                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor"
+                                    class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-600" fill="none" stroke="currentColor"
                                         viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -357,7 +362,7 @@
                                                             && \Carbon\Carbon::today()->lessThan($leave->start_date);
                                                     @endphp
                                                     @if($showCancel)
-                                                        <form action="{{ route('leaves.cancel', $leave) }}" method="POST"
+                                                        <form action="{{ route('leaves.cancel', $leave) }}" method="POST" data-skip-global-loader="true"
                                                             onsubmit="return confirm('Are you sure you want to cancel this leave request?');">
                                                             @csrf
                                                             <button type="submit"
