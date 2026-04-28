@@ -27,7 +27,6 @@ Schedule::call(function () {
 Schedule::command('attendance:process today')->dailyAt('10:00');
 
 // Keep task priorities in sync with their deadlines
-Schedule::command('tasks:sync-priorities')->everyFifteenMinutes();
 
 // Quarterly local database backup (Only really needed on the local bridge PC, but safe to run anywhere)
 Schedule::command('backup:quarterly')->quarterly();

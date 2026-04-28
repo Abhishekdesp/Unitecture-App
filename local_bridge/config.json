@@ -3,5 +3,5 @@
     "device_port": 4370,
     "api_url": "http://hrms.unitecture.co/api/essl/attendance",
     "process_url": "http://hrms.unitecture.co/api/attendance/process",
-    "sync_interval_minutes": 1
+    "sync_interval_minutes": 30
 }
