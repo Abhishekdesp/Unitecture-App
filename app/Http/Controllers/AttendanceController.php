@@ -215,12 +215,22 @@ class AttendanceController extends Controller
 
             // Special case for Manual/Hybrid in text
             if (isset($attRecord) && $status === 'present') {
+                $hasHalfDayLeave = false;
+                foreach ($leaves as $leave) {
+                    if ($leave->is_half_day && $curr->between($leave->start_date, $leave->end_date)) {
+                        $hasHalfDayLeave = true;
+                        break;
+                    }
+                }
+
                 if ($attRecord->type === 'manual') {
-                    $statusText = 'Present (Manual)';
+                    $statusText = $hasHalfDayLeave ? 'Present (Manual) (Half Day)' : 'Present (Manual)';
                     $class = 'bg-blue-100 text-blue-800';
                 } elseif ($attRecord->type === 'hybrid') {
-                    $statusText = 'Present (Hybrid)';
+                    $statusText = $hasHalfDayLeave ? 'Present (Hybrid) (Half Day)' : 'Present (Hybrid)';
                     $class = 'bg-purple-100 text-purple-800';
+                } else {
+                    $statusText = $hasHalfDayLeave ? 'Present (Half Day)' : 'Present';
                 }
             }
 
@@ -466,12 +476,22 @@ class AttendanceController extends Controller
                 };
 
                 if (isset($attRecord) && $status === 'present') {
+                    $hasHalfDayLeave = false;
+                    foreach ($leaves as $leave) {
+                        if ($leave->is_half_day && $curr->between($leave->start_date, $leave->end_date)) {
+                            $hasHalfDayLeave = true;
+                            break;
+                        }
+                    }
+
                     if ($attRecord->type === 'manual') {
-                        $statusText = 'Present (Manual)';
+                        $statusText = $hasHalfDayLeave ? 'Present (Manual) (Half Day)' : 'Present (Manual)';
                         $class = 'bg-blue-100 text-blue-800';
                     } elseif ($attRecord->type === 'hybrid') {
-                        $statusText = 'Present (Hybrid)';
+                        $statusText = $hasHalfDayLeave ? 'Present (Hybrid) (Half Day)' : 'Present (Hybrid)';
                         $class = 'bg-purple-100 text-purple-800';
+                    } else {
+                        $statusText = $hasHalfDayLeave ? 'Present (Half Day)' : 'Present';
                     }
                 }
 
@@ -572,11 +592,22 @@ class AttendanceController extends Controller
                     default => 'bg-gray-100 text-gray-800',
                 };
 
+                $userLeaves = $leavesOnDate->get($user->id);
+                $hasHalfDayLeave = false;
+                if ($userLeaves) {
+                    foreach ($userLeaves as $l) {
+                        if ($l->is_half_day) {
+                            $hasHalfDayLeave = true;
+                            break;
+                        }
+                    }
+                }
+
                 $statusText = match ($status) {
                     'present' => match ($attType) {
-                            'manual' => 'Manual Attendance',
-                            'hybrid' => 'Present (Hybrid)',
-                            default => 'Present',
+                            'manual' => $hasHalfDayLeave ? 'Present (Manual) (Half Day)' : 'Manual Attendance',
+                            'hybrid' => $hasHalfDayLeave ? 'Present (Hybrid) (Half Day)' : 'Present (Hybrid)',
+                            default => $hasHalfDayLeave ? 'Present (Half Day)' : 'Present',
                         },
                     'exempted' => 'Exempted',
                     'absent' => 'Absent',
@@ -878,10 +909,34 @@ class AttendanceController extends Controller
                     $out = $att && $att->clock_out ? \Carbon\Carbon::parse($att->clock_out)->format('h:i A') : '-';
                     $dur = $att ? $att->duration : '-';
 
-                    if ($att && $att->type === 'manual')
-                        $status .= ' (Manual)';
-                    elseif ($att && $att->type === 'hybrid')
-                        $status .= ' (Hybrid)';
+                    if ($att && $att->status === 'present') {
+                        $userLeaves = $leavesOnDate->get($u->id);
+                        $hasHalfDayLeave = false;
+                        if ($userLeaves) {
+                            foreach ($userLeaves as $l) {
+                                if ($l->is_half_day) {
+                                    $hasHalfDayLeave = true;
+                                    break;
+                                }
+                            }
+                        }
+
+                        if ($hasHalfDayLeave) {
+                            if ($att->type === 'manual')
+                                $status = 'Present (Manual) (Half Day)';
+                            elseif ($att->type === 'hybrid')
+                                $status = 'Present (Hybrid) (Half Day)';
+                            else
+                                $status = 'Present (Half Day)';
+                        } else {
+                            if ($att->type === 'manual')
+                                $status = 'Present (Manual)';
+                            elseif ($att->type === 'hybrid')
+                                $status = 'Present (Hybrid)';
+                            else
+                                $status = 'Present';
+                        }
+                    }
 
                     fputcsv($file, [$u->full_name, $date, $status, $in, $out, $dur]);
                 }
@@ -1048,6 +1103,12 @@ class AttendanceController extends Controller
 
                 $holidays = \App\Models\Holiday::whereBetween('date', [$start, $end])->pluck('date')->toArray();
 
+                $leaves = \App\Models\Leave::where('user_id', $targetUser->id)
+                    ->where('status', 'approved')
+                    ->where('start_date', '<=', $end)
+                    ->where('end_date', '>=', $start)
+                    ->get();
+
                 $curr = $start->copy();
                 $today = \Carbon\Carbon::today();
 
@@ -1062,10 +1123,34 @@ class AttendanceController extends Controller
 
                     if ($att) {
                         $status = ucfirst($att->status);
-                        if ($att->type === 'manual')
-                            $status .= ' (Manual)';
-                        elseif ($att->type === 'hybrid')
-                            $status .= ' (Hybrid)';
+                        if ($att->status === 'present') {
+                            $hasHalfDayLeave = false;
+                            foreach ($leaves as $leave) {
+                                if ($leave->is_half_day && $curr->between($leave->start_date, $leave->end_date)) {
+                                    $hasHalfDayLeave = true;
+                                    break;
+                                }
+                            }
+
+                            if ($hasHalfDayLeave) {
+                                if ($att->type === 'manual')
+                                    $status = 'Present (Manual) (Half Day)';
+                                elseif ($att->type === 'hybrid')
+                                    $status = 'Present (Hybrid) (Half Day)';
+                                else
+                                    $status = 'Present (Half Day)';
+                            } else {
+                                if ($att->type === 'manual')
+                                    $status .= ' (Manual)';
+                                elseif ($att->type === 'hybrid')
+                                    $status .= ' (Hybrid)';
+                            }
+                        } else {
+                            if ($att->type === 'manual')
+                                $status .= ' (Manual)';
+                            elseif ($att->type === 'hybrid')
+                                $status .= ' (Hybrid)';
+                        }
 
                         // Accessor handles negative cleanup on retrieval
                         $dur = $att->duration ?? '-';
@@ -1114,6 +1199,12 @@ class AttendanceController extends Controller
 
                 $holidays = \App\Models\Holiday::whereBetween('date', [$start, $end])->pluck('date')->toArray();
 
+                $leaves = \App\Models\Leave::where('user_id', $user->id)
+                    ->where('status', 'approved')
+                    ->where('start_date', '<=', $end)
+                    ->where('end_date', '>=', $start)
+                    ->get();
+
                 // Loop through EVERY day
                 $curr = $start->copy();
                 $today = \Carbon\Carbon::today();
@@ -1131,10 +1222,34 @@ class AttendanceController extends Controller
                     if ($att) {
                         // Record Exists
                         $status = ucfirst($att->status);
-                        if ($att->type === 'manual')
-                            $status .= ' (Manual)';
-                        elseif ($att->type === 'hybrid')
-                            $status .= ' (Hybrid)';
+                        if ($att->status === 'present') {
+                            $hasHalfDayLeave = false;
+                            foreach ($leaves as $leave) {
+                                if ($leave->is_half_day && $curr->between($leave->start_date, $leave->end_date)) {
+                                    $hasHalfDayLeave = true;
+                                    break;
+                                }
+                            }
+
+                            if ($hasHalfDayLeave) {
+                                if ($att->type === 'manual')
+                                    $status = 'Present (Manual) (Half Day)';
+                                elseif ($att->type === 'hybrid')
+                                    $status = 'Present (Hybrid) (Half Day)';
+                                else
+                                    $status = 'Present (Half Day)';
+                            } else {
+                                if ($att->type === 'manual')
+                                    $status .= ' (Manual)';
+                                elseif ($att->type === 'hybrid')
+                                    $status .= ' (Hybrid)';
+                            }
+                        } else {
+                            if ($att->type === 'manual')
+                                $status .= ' (Manual)';
+                            elseif ($att->type === 'hybrid')
+                                $status .= ' (Hybrid)';
+                        }
 
                         $in = $att->clock_in ? \Carbon\Carbon::parse($att->clock_in)->format('h:i A') : '-';
                         $out = $att->clock_out ? \Carbon\Carbon::parse($att->clock_out)->format('h:i A') : '-';

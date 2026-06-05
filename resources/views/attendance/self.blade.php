@@ -118,7 +118,16 @@
                                                                     $displayStatus = $record['status'];
                                                                     $subLabel = '';
                                                                     
-                                                                    if (str_contains($displayStatus, '(Manual)')) {
+                                                                    if (str_contains($displayStatus, '(Half Day)')) {
+                                                                        $displayStatus = 'Present';
+                                                                        if (str_contains($record['status'], '(Manual)')) {
+                                                                            $subLabel = 'Half Day / Manual';
+                                                                        } elseif (str_contains($record['status'], '(Hybrid)')) {
+                                                                            $subLabel = 'Half Day / Hybrid';
+                                                                        } else {
+                                                                            $subLabel = 'Half Day';
+                                                                        }
+                                                                    } elseif (str_contains($displayStatus, '(Manual)')) {
                                                                         $displayStatus = 'Present';
                                                                         $subLabel = 'Manual';
                                                                     } elseif (str_contains($displayStatus, '(Hybrid)')) {

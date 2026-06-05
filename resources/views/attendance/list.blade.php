@@ -212,7 +212,16 @@
                                                             $displayStatus = $rec['status'] == 'leave' ? 'On Leave' : $rec['status'];
                                                             $subLabel = '';
                                                             
-                                                            if (str_contains($displayStatus, '(Manual)')) {
+                                                            if (str_contains($displayStatus, '(Half Day)')) {
+                                                                $displayStatus = 'Present';
+                                                                if (str_contains($rec['status'], '(Manual)')) {
+                                                                    $subLabel = 'Half Day / Manual';
+                                                                } elseif (str_contains($rec['status'], '(Hybrid)')) {
+                                                                    $subLabel = 'Half Day / Hybrid';
+                                                                } else {
+                                                                    $subLabel = 'Half Day';
+                                                                }
+                                                            } elseif (str_contains($displayStatus, '(Manual)')) {
                                                                 $displayStatus = 'Present';
                                                                 $subLabel = 'Manual';
                                                             } elseif (str_contains($displayStatus, '(Hybrid)')) {
